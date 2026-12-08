@@ -112,6 +112,62 @@ export type Database = {
           },
         ];
       };
+      products: {
+        Row: {
+          id: string;
+          business_id: string;
+          name: string;
+          sku: string;
+          description: string | null;
+          category: string;
+          selling_price: number;
+          cost_price: number;
+          available_stock: number;
+          low_stock_threshold: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          name: string;
+          sku: string;
+          description?: string | null;
+          category: string;
+          selling_price: number;
+          cost_price: number;
+          available_stock?: number;
+          low_stock_threshold?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          name?: string;
+          sku?: string;
+          description?: string | null;
+          category?: string;
+          selling_price?: number;
+          cost_price?: number;
+          available_stock?: number;
+          low_stock_threshold?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_members: {
         Row: {
           business_id: string;
