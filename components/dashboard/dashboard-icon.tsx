@@ -1,0 +1,81 @@
+import type { ReactNode } from "react";
+
+export type DashboardIconName =
+  | "overview"
+  | "customers"
+  | "products"
+  | "inventory"
+  | "orders"
+  | "command-center"
+  | "settings";
+
+const iconContent: Record<DashboardIconName, ReactNode> = {
+  overview: (
+    <>
+      <rect x="3" y="3" width="8" height="8" rx="1.5" />
+      <rect x="13" y="3" width="8" height="5" rx="1.5" />
+      <rect x="13" y="10" width="8" height="11" rx="1.5" />
+      <rect x="3" y="13" width="8" height="8" rx="1.5" />
+    </>
+  ),
+  customers: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.5-3.5 2.8-5.5 6.5-5.5s6 2 6.5 5.5" />
+      <path d="M16 5a3.5 3.5 0 0 1 0 6.8M17 14.5c2.4.7 3.8 2.5 4.2 5.5" />
+    </>
+  ),
+  products: (
+    <>
+      <path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z" />
+      <path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21M7.5 5.4l8.4 4.8" />
+    </>
+  ),
+  inventory: (
+    <>
+      <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
+      <path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12v9M8 5.2l8 4.6" />
+    </>
+  ),
+  orders: (
+    <>
+      <path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8v-17Z" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
+    </>
+  ),
+  "command-center": (
+    <>
+      <path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" />
+      <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15ZM5 14l1.1 2.9L9 18l-2.9 1.1L5 22l-1.1-2.9L1 18l2.9-1.1L5 14Z" />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+      <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" />
+    </>
+  ),
+};
+
+export function DashboardIcon({
+  name,
+  className,
+}: {
+  name: DashboardIconName;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.6"
+      viewBox="0 0 24 24"
+    >
+      {iconContent[name]}
+    </svg>
+  );
+}

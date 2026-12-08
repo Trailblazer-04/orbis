@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function LogoutButton() {
+export function LogoutButton({
+  variant = "default",
+}: {
+  variant?: "default" | "sidebar";
+}) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -36,7 +40,7 @@ export function LogoutButton() {
   return (
     <div>
       <button
-        className="dashboard-signout"
+        className={`dashboard-signout${variant === "sidebar" ? " dashboard-signout-sidebar" : ""}`}
         disabled={isSigningOut}
         onClick={handleSignOut}
         type="button"
