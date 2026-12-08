@@ -34,6 +34,8 @@ export type Database = {
         Row: {
           id: string;
           name: string;
+          business_type: Database["public"]["Enums"]["business_type"];
+          description: string | null;
           created_by: string;
           created_at: string;
           updated_at: string;
@@ -41,6 +43,8 @@ export type Database = {
         Insert: {
           id?: string;
           name: string;
+          business_type?: Database["public"]["Enums"]["business_type"];
+          description?: string | null;
           created_by?: string;
           created_at?: string;
           updated_at?: string;
@@ -48,6 +52,8 @@ export type Database = {
         Update: {
           id?: string;
           name?: string;
+          business_type?: Database["public"]["Enums"]["business_type"];
+          description?: string | null;
           created_by?: string;
           created_at?: string;
           updated_at?: string;
@@ -120,12 +126,14 @@ export type Database = {
     };
     Enums: {
       business_role: "owner" | "admin" | "member";
+      business_type: "retail" | "restaurant" | "services" | "other";
     };
     CompositeTypes: Record<string, never>;
   };
 };
 
 export type BusinessRole = Database["public"]["Enums"]["business_role"];
+export type BusinessType = Database["public"]["Enums"]["business_type"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type Business = Database["public"]["Tables"]["businesses"]["Row"];
 export type BusinessMember =
