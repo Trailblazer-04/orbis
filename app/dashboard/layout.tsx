@@ -21,6 +21,8 @@ export default async function DashboardLayout({
     .from("business_members")
     .select("business_id")
     .eq("user_id", user.id)
+    .order("created_at", { ascending: true })
+    .order("business_id", { ascending: true })
     .limit(1)
     .maybeSingle();
 

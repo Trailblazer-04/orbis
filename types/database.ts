@@ -68,6 +68,50 @@ export type Database = {
           },
         ];
       };
+      customers: {
+        Row: {
+          id: string;
+          business_id: string;
+          name: string;
+          email: string | null;
+          phone: string | null;
+          total_orders: number;
+          total_spending: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          name: string;
+          email?: string | null;
+          phone?: string | null;
+          total_orders?: number;
+          total_spending?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          name?: string;
+          email?: string | null;
+          phone?: string | null;
+          total_orders?: number;
+          total_spending?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customers_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_members: {
         Row: {
           business_id: string;
