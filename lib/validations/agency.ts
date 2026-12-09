@@ -156,3 +156,121 @@ export const agencyOverviewMetricsSchema = z.object({
 });
 
 export type AgencyOverviewMetrics = z.infer<typeof agencyOverviewMetricsSchema>;
+
+
+export type Deliverable = Database["public"]["Tables"]["deliverables"]["Row"];
+export type DeliverableVersion =
+  Database["public"]["Tables"]["deliverable_versions"]["Row"];
+export type DeliverableReview =
+  Database["public"]["Tables"]["deliverable_reviews"]["Row"];
+export type DeliverableStatus =
+  Database["public"]["Enums"]["deliverable_status"];
+export type DeliverableType = Database["public"]["Enums"]["deliverable_type"];
+
+export const deliverableIdSchema = z.string().uuid("Invalid deliverable.");
+export const reviewTokenSchema = z.string().uuid("Invalid review link.");
+
+export const deliverableTypeSchema = z.enum([
+  "design",
+  "social_creative",
+  "video",
+  "copy_content",
+  "presentation",
+  "other",
+]);
+
+export const deliverableStatusSchema = z.enum([
+  "draft",
+  "in_progress",
+  "ready_for_review",
+  "changes_requested",
+  "approved",
+  "completed",
+]);
+
+export const deliverableSchema = z.object({
+  customerId: z.string().uuid("Choose an agency client."),
+  campaignId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid campaign.").nullable()),
+  taskId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid task.").nullable()),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Deliverable title must be at least 2 characters.")
+    .max(160, "Deliverable title must be 160 characters or fewer."),
+  description: z
+    .string()
+    .trim()
+    .max(2000, "Description must be 2000 characters or fewer.")
+    .transform((value) => value || null),
+  deliverableType: deliverableTypeSchema,
+  assignedTo: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid team member.").nullable()),
+  dueDate: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(
+      z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid due date.")
+        .nullable(),
+    ),
+  status: deliverableStatusSchema,
+});
+
+export const deliverableVersionSchema = z
+  .object({
+    deliverableId: z.string().uuid("Invalid deliverable."),
+    notes: z
+      .string()
+      .trim()
+      .max(1000, "Revision notes must be 1000 characters or fewer.")
+      .transform((value) => value || null),
+    externalUrl: z
+      .string()
+      .trim()
+      .max(1000, "Link must be 1000 characters or fewer.")
+      .transform((value) => value || null)
+      .pipe(z.string().url("Enter a valid URL (https://...).").nullable()),
+    submitForReview: z.boolean(),
+  });
+
+export const clientReviewDecisionSchema = z
+  .object({
+    reviewToken: reviewTokenSchema,
+    reviewerName: z
+      .string()
+      .trim()
+      .min(1, "Enter your name.")
+      .max(120, "Name must be 120 characters or fewer."),
+    reviewerEmail: z
+      .string()
+      .trim()
+      .max(254, "Email must be 254 characters or fewer.")
+      .transform((value) => value || null)
+      .pipe(z.email("Enter a valid email address.").nullable()),
+    decision: z.enum(["comment", "changes_requested", "approved"]),
+    comment: z
+      .string()
+      .trim()
+      .max(2000, "Comment must be 2000 characters or fewer.")
+      .transform((value) => value || null),
+  })
+  .refine(
+    (data) => data.decision !== "changes_requested" || Boolean(data.comment),
+    {
+      message: "Please describe the changes requested.",
+      path: ["comment"],
+    },
+  );

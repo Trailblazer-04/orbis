@@ -7249,3 +7249,107 @@ a:hover {
   align-items: center;
   gap: 10px;
 }
+
+
+.deliverable-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.deliverable-status-pill.status-draft {
+  background: #f3f5f3;
+  color: #4b5950;
+}
+
+.deliverable-status-pill.status-in_progress {
+  background: #eef4fb;
+  color: #21568a;
+}
+
+.deliverable-status-pill.status-ready_for_review {
+  background: #fef6e7;
+  color: #8f5c14;
+}
+
+.deliverable-status-pill.status-changes_requested {
+  background: #fdf0ef;
+  color: var(--danger);
+}
+
+.deliverable-status-pill.status-approved,
+.deliverable-status-pill.status-completed {
+  background: #edf5ef;
+  color: var(--green-dark);
+}
+
+.deliverable-detail-dialog {
+  max-width: 820px;
+}
+
+.deliverable-detail-body {
+  display: grid;
+  gap: 18px;
+}
+
+.deliverable-portal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfa;
+}
+
+.deliverable-upload-box {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfa;
+}
+
+.deliverable-upload-box h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.deliverable-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.client-review-shell {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  display: grid;
+  gap: 22px;
+}
+
+.deliverable-preview-box {
+  display: grid;
+  gap: 12px;
+}
+
+.deliverable-preview-media {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7f9f7;
+}
+
+@media (max-width: 780px) {
+  .deliverable-history-grid {
+    grid-template-columns: 1fr;
+  }
+}

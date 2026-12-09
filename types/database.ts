@@ -165,6 +165,147 @@ export type Database = {
           },
         ];
       };
+      deliverable_reviews: {
+        Row: {
+          id: string;
+          business_id: string;
+          deliverable_id: string;
+          version_number: number;
+          reviewer_name: string;
+          reviewer_email: string | null;
+          reviewer_role: "client" | "agency";
+          decision: "comment" | "changes_requested" | "approved";
+          comment: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          deliverable_id: string;
+          version_number: number;
+          reviewer_name: string;
+          reviewer_email?: string | null;
+          reviewer_role: "client" | "agency";
+          decision: "comment" | "changes_requested" | "approved";
+          comment?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          deliverable_id?: string;
+          version_number?: number;
+          reviewer_name?: string;
+          reviewer_email?: string | null;
+          reviewer_role?: "client" | "agency";
+          decision?: "comment" | "changes_requested" | "approved";
+          comment?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      deliverable_versions: {
+        Row: {
+          id: string;
+          business_id: string;
+          deliverable_id: string;
+          version_number: number;
+          notes: string | null;
+          file_path: string | null;
+          file_name: string | null;
+          file_mime_type: string | null;
+          file_size_bytes: number | null;
+          external_url: string | null;
+          submitted_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          deliverable_id: string;
+          version_number: number;
+          notes?: string | null;
+          file_path?: string | null;
+          file_name?: string | null;
+          file_mime_type?: string | null;
+          file_size_bytes?: number | null;
+          external_url?: string | null;
+          submitted_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          deliverable_id?: string;
+          version_number?: number;
+          notes?: string | null;
+          file_path?: string | null;
+          file_name?: string | null;
+          file_mime_type?: string | null;
+          file_size_bytes?: number | null;
+          external_url?: string | null;
+          submitted_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      deliverables: {
+        Row: {
+          id: string;
+          business_id: string;
+          customer_id: string;
+          campaign_id: string | null;
+          task_id: string | null;
+          title: string;
+          description: string | null;
+          deliverable_type: Database["public"]["Enums"]["deliverable_type"];
+          assigned_to: string | null;
+          due_date: string | null;
+          status: Database["public"]["Enums"]["deliverable_status"];
+          current_version: number;
+          review_token: string;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          customer_id: string;
+          campaign_id?: string | null;
+          task_id?: string | null;
+          title: string;
+          description?: string | null;
+          deliverable_type?: Database["public"]["Enums"]["deliverable_type"];
+          assigned_to?: string | null;
+          due_date?: string | null;
+          status?: Database["public"]["Enums"]["deliverable_status"];
+          current_version?: number;
+          review_token?: string;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          customer_id?: string;
+          campaign_id?: string | null;
+          task_id?: string | null;
+          title?: string;
+          description?: string | null;
+          deliverable_type?: Database["public"]["Enums"]["deliverable_type"];
+          assigned_to?: string | null;
+          due_date?: string | null;
+          status?: Database["public"]["Enums"]["deliverable_status"];
+          current_version?: number;
+          review_token?: string;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       campaign_tasks: {
         Row: {
           id: string;
@@ -1482,6 +1623,58 @@ export type Database = {
         };
         Returns: boolean;
       };
+      save_deliverable: {
+        Args: {
+          p_business_id: string;
+          p_deliverable_id: string | null;
+          p_customer_id: string;
+          p_campaign_id: string | null;
+          p_task_id: string | null;
+          p_title: string;
+          p_description: string | null;
+          p_deliverable_type: Database["public"]["Enums"]["deliverable_type"];
+          p_assigned_to: string | null;
+          p_due_date: string | null;
+          p_status: Database["public"]["Enums"]["deliverable_status"];
+        };
+        Returns: Database["public"]["Tables"]["deliverables"]["Row"];
+      };
+      submit_deliverable_version: {
+        Args: {
+          p_business_id: string;
+          p_deliverable_id: string;
+          p_notes: string | null;
+          p_file_path: string | null;
+          p_file_name: string | null;
+          p_file_mime_type: string | null;
+          p_file_size_bytes: number | null;
+          p_external_url: string | null;
+          p_submit_for_review?: boolean;
+        };
+        Returns: Database["public"]["Tables"]["deliverables"]["Row"];
+      };
+      get_deliverable_client_review: {
+        Args: { p_review_token: string };
+        Returns: Json;
+      };
+      submit_client_deliverable_decision: {
+        Args: {
+          p_review_token: string;
+          p_reviewer_name: string;
+          p_reviewer_email: string | null;
+          p_decision: string;
+          p_comment: string | null;
+        };
+        Returns: Json;
+      };
+      add_agency_deliverable_comment: {
+        Args: {
+          p_business_id: string;
+          p_deliverable_id: string;
+          p_comment: string;
+        };
+        Returns: Database["public"]["Tables"]["deliverable_reviews"]["Row"];
+      };
       get_agency_dashboard_overview: {
         Args: { p_business_id: string };
         Returns: Json;
@@ -1712,6 +1905,20 @@ export type Database = {
         | "paused"
         | "completed"
         | "cancelled";
+      deliverable_status:
+        | "draft"
+        | "in_progress"
+        | "ready_for_review"
+        | "changes_requested"
+        | "approved"
+        | "completed";
+      deliverable_type:
+        | "design"
+        | "social_creative"
+        | "video"
+        | "copy_content"
+        | "presentation"
+        | "other";
       order_status:
         | "pending"
         | "confirmed"

@@ -92,6 +92,15 @@ export const moduleRegistry = [
     core: false,
   },
   {
+    key: "deliverables",
+    name: "Deliverables",
+    description: "Manage creative assets, revision history, and client approvals.",
+    icon: "deliverables",
+    route: "/dashboard/deliverables",
+    availabilityRequirements: ["customers", "campaigns"],
+    core: false,
+  },
+  {
     key: "products",
     name: "Products",
     description: "Maintain the product and service catalog.",
