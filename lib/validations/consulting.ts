@@ -204,3 +204,90 @@ export const consultingOverviewMetricsSchema = z.object({
 export type ConsultingOverviewMetrics = z.infer<
   typeof consultingOverviewMetricsSchema
 >;
+
+
+export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
+export type TaskComment = Database["public"]["Tables"]["task_comments"]["Row"];
+export type EngagementInvoice =
+  Database["public"]["Tables"]["engagement_invoices"]["Row"];
+
+export const timeEntryIdSchema = z.string().uuid("Invalid time entry.");
+export const invoiceIdSchema = z.string().uuid("Invalid invoice.");
+
+export const startTimerSchema = z.object({
+  engagementId: z.string().uuid("Choose an engagement."),
+  taskId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid task.").nullable()),
+  description: z
+    .string()
+    .trim()
+    .min(2, "Describe the work you are starting (at least 2 characters).")
+    .max(500, "Description must be 500 characters or fewer."),
+  isBillable: z.boolean(),
+});
+
+export const manualTimeSchema = startTimerSchema.extend({
+  entryDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
+  hours: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}(?:\.\d{1,2})?$/, "Enter valid hours (e.g. 1.5).")
+    .transform(Number)
+    .refine(
+      (value) => Number.isFinite(value) && value >= 0.05 && value <= 24,
+      "Hours must be between 0.05 and 24.",
+    ),
+});
+
+export const taskCommentSchema = z.object({
+  taskId: z.string().uuid("Invalid task."),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Enter a progress note.")
+    .max(1000, "Progress note must be 1000 characters or fewer."),
+});
+
+export const engagementInvoiceSchema = z
+  .object({
+    engagementId: z.string().uuid("Choose an engagement."),
+    invoiceNumber: z
+      .string()
+      .trim()
+      .min(2, "Invoice number must be at least 2 characters.")
+      .max(64, "Invoice number must be 64 characters or fewer."),
+    title: z
+      .string()
+      .trim()
+      .min(2, "Invoice title must be at least 2 characters.")
+      .max(140, "Invoice title must be 140 characters or fewer."),
+    amount: moneySchema.refine((value) => value > 0, "Amount must be greater than zero."),
+    amountPaid: moneySchema,
+    issueDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid issue date."),
+    dueDate: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid due date."),
+    notes: z
+      .string()
+      .trim()
+      .max(500, "Notes must be 500 characters or fewer.")
+      .transform((value) => value || null),
+  })
+  .refine((data) => data.dueDate >= data.issueDate, {
+    message: "Due date must be on or after the issue date.",
+    path: ["dueDate"],
+  })
+  .refine((data) => data.amountPaid <= data.amount, {
+    message: "Amount paid cannot exceed the invoice amount.",
+    path: ["amountPaid"],
+  });

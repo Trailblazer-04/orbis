@@ -7182,3 +7182,42 @@ a:hover {
   background: #fdf0ef;
   color: var(--danger);
 }
+
+
+.time-active-card {
+  border-color: #b7d3bf;
+  background: #f4faf6;
+}
+
+.task-comment-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfa;
+}
+
+.task-comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-comment-meta strong {
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.task-comment-meta small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.task-comment-item p {
+  margin: 0;
+  font-size: 13px;
+  color: #34443a;
+  line-height: 1.5;
+}

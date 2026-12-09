@@ -5,8 +5,11 @@ import { z } from "zod";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 import {
   engagementTaskSchema,
+  taskCommentSchema,
   taskIdSchema,
+  taskStatusSchema,
   type TaskActionResult,
+  type TaskComment,
 } from "@/lib/validations/consulting";
 
 async function getTaskManager() {
@@ -168,4 +171,79 @@ export async function deleteEngagementTaskAction(
 
   revalidateTaskPaths();
   return { success: true };
+}
+
+export async function updateAssignedTaskStatusAction(
+  taskId: string,
+  status: string,
+): Promise<TaskActionResult> {
+  const idResult = taskIdSchema.safeParse(taskId);
+  const statusResult = taskStatusSchema.safeParse(status);
+  if (!idResult.success || !statusResult.success) {
+    return { success: false, message: "Choose a valid task and status." };
+  }
+
+  const context = await getActiveBusinessContext("tasks");
+  if (context.status !== "ready") {
+    return {
+      success: false,
+      message: "Your workspace session could not be verified.",
+    };
+  }
+
+  const { data, error } = await context.supabase.rpc(
+    "update_assigned_task_status",
+    {
+      p_business_id: context.businessId,
+      p_task_id: idResult.data,
+      p_status: statusResult.data,
+    },
+  );
+
+  if (error || !data) {
+    return {
+      success: false,
+      message: error?.message ?? "Could not update task status.",
+    };
+  }
+
+  revalidateTaskPaths();
+  return { success: true, task: data };
+}
+
+export async function addTaskCommentAction(
+  taskId: string,
+  body: string,
+): Promise<{ success: true; comment: TaskComment } | { success: false; message: string }> {
+  const parsed = taskCommentSchema.safeParse({ taskId, body });
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.error.issues[0]?.message ?? "Enter a valid progress note.",
+    };
+  }
+
+  const context = await getActiveBusinessContext("tasks");
+  if (context.status !== "ready") {
+    return {
+      success: false,
+      message: "Your workspace session could not be verified.",
+    };
+  }
+
+  const { data, error } = await context.supabase.rpc("add_task_comment", {
+    p_business_id: context.businessId,
+    p_task_id: parsed.data.taskId,
+    p_body: parsed.data.body,
+  });
+
+  if (error || !data) {
+    return {
+      success: false,
+      message: error?.message ?? "Could not add progress note.",
+    };
+  }
+
+  revalidatePath("/dashboard/tasks");
+  return { success: true, comment: data };
 }

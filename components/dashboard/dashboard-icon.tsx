@@ -12,6 +12,10 @@ export type DashboardIconName =
   | "appointments"
   | "engagements"
   | "tasks"
+  | "time-tracking"
+  | "invoices"
+  | "campaigns"
+  | "campaign-tasks"
   | "team"
   | "settings";
 
@@ -94,6 +98,30 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
     </>
   ),
   tasks: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="m8 10 1.5 1.5L12.5 8.5M14.5 10H17M8 15l1.5 1.5 3-3M14.5 15H17" />
+    </>
+  ),
+  "time-tracking": (
+    <>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 2.5M9.5 3h5M12 3v2" />
+    </>
+  ),
+  invoices: (
+    <>
+      <path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8v-17Z" />
+      <path d="M9 8.5h6M9 12.5h4M12 15.5v1.5" />
+    </>
+  ),
+  campaigns: (
+    <>
+      <path d="M4 13V8a1 1 0 0 1 1-1h4l8-3v14l-8-3H5a1 1 0 0 1-1-1v-2Z" />
+      <path d="M8 15v4.5M19 9.5a3 3 0 0 1 0 4" />
+    </>
+  ),
+  "campaign-tasks": (
     <>
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <path d="m8 10 1.5 1.5L12.5 8.5M14.5 10H17M8 15l1.5 1.5 3-3M14.5 15H17" />

@@ -165,6 +165,269 @@ export type Database = {
           },
         ];
       };
+      campaign_tasks: {
+        Row: {
+          id: string;
+          business_id: string;
+          campaign_id: string;
+          title: string;
+          description: string | null;
+          channel: string | null;
+          assigned_to: string | null;
+          priority: Database["public"]["Enums"]["task_priority"];
+          status: Database["public"]["Enums"]["task_status"];
+          due_date: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          campaign_id: string;
+          title: string;
+          description?: string | null;
+          channel?: string | null;
+          assigned_to?: string | null;
+          priority?: Database["public"]["Enums"]["task_priority"];
+          status?: Database["public"]["Enums"]["task_status"];
+          due_date?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          campaign_id?: string;
+          title?: string;
+          description?: string | null;
+          channel?: string | null;
+          assigned_to?: string | null;
+          priority?: Database["public"]["Enums"]["task_priority"];
+          status?: Database["public"]["Enums"]["task_status"];
+          due_date?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaign_tasks_business_campaign_fkey";
+            columns: ["business_id", "campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      campaigns: {
+        Row: {
+          id: string;
+          business_id: string;
+          campaign_number: string;
+          customer_id: string;
+          client_name: string;
+          name: string;
+          objective: string | null;
+          channels: string[];
+          budget: number;
+          spent: number;
+          lead_id: string | null;
+          start_date: string;
+          deadline: string;
+          status: Database["public"]["Enums"]["campaign_status"];
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          campaign_number?: string;
+          customer_id: string;
+          client_name: string;
+          name: string;
+          objective?: string | null;
+          channels?: string[];
+          budget?: number;
+          spent?: number;
+          lead_id?: string | null;
+          start_date: string;
+          deadline: string;
+          status?: Database["public"]["Enums"]["campaign_status"];
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          campaign_number?: string;
+          customer_id?: string;
+          client_name?: string;
+          name?: string;
+          objective?: string | null;
+          channels?: string[];
+          budget?: number;
+          spent?: number;
+          lead_id?: string | null;
+          start_date?: string;
+          deadline?: string;
+          status?: Database["public"]["Enums"]["campaign_status"];
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_business_customer_fkey";
+            columns: ["business_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      engagement_invoices: {
+        Row: {
+          id: string;
+          business_id: string;
+          engagement_id: string;
+          invoice_number: string;
+          title: string;
+          amount: number;
+          amount_paid: number;
+          status: Database["public"]["Enums"]["payment_status"];
+          issue_date: string;
+          due_date: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          engagement_id: string;
+          invoice_number: string;
+          title: string;
+          amount: number;
+          amount_paid?: number;
+          status?: Database["public"]["Enums"]["payment_status"];
+          issue_date?: string;
+          due_date: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          engagement_id?: string;
+          invoice_number?: string;
+          title?: string;
+          amount?: number;
+          amount_paid?: number;
+          status?: Database["public"]["Enums"]["payment_status"];
+          issue_date?: string;
+          due_date?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "engagement_invoices_business_engagement_fkey";
+            columns: ["business_id", "engagement_id"];
+            isOneToOne: false;
+            referencedRelation: "engagements";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      task_comments: {
+        Row: {
+          id: string;
+          business_id: string;
+          task_id: string;
+          author_id: string;
+          body: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          task_id: string;
+          author_id: string;
+          body: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          task_id?: string;
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      time_entries: {
+        Row: {
+          id: string;
+          business_id: string;
+          engagement_id: string;
+          task_id: string | null;
+          user_id: string;
+          description: string;
+          started_at: string | null;
+          ended_at: string | null;
+          duration_minutes: number;
+          entry_date: string;
+          is_billable: boolean;
+          hourly_rate: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          engagement_id: string;
+          task_id?: string | null;
+          user_id: string;
+          description: string;
+          started_at?: string | null;
+          ended_at?: string | null;
+          duration_minutes?: number;
+          entry_date?: string;
+          is_billable?: boolean;
+          hourly_rate?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          engagement_id?: string;
+          task_id?: string | null;
+          user_id?: string;
+          description?: string;
+          started_at?: string | null;
+          ended_at?: string | null;
+          duration_minutes?: number;
+          entry_date?: string;
+          is_billable?: boolean;
+          hourly_rate?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "time_entries_business_engagement_fkey";
+            columns: ["business_id", "engagement_id"];
+            isOneToOne: false;
+            referencedRelation: "engagements";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
       engagement_tasks: {
         Row: {
           id: string;
@@ -230,6 +493,7 @@ export type Database = {
           deadline: string;
           status: Database["public"]["Enums"]["engagement_status"];
           fee_amount: number;
+          hourly_rate: number;
           amount_paid: number;
           payment_status: Database["public"]["Enums"]["payment_status"];
           invoice_number: string | null;
@@ -533,6 +797,10 @@ export type Database = {
           phone: string | null;
           total_orders: number;
           total_spending: number;
+          company_name: string | null;
+          website: string | null;
+          account_status: string;
+          notes: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -544,6 +812,10 @@ export type Database = {
           phone?: string | null;
           total_orders?: number;
           total_spending?: number;
+          company_name?: string | null;
+          website?: string | null;
+          account_status?: string;
+          notes?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -555,6 +827,10 @@ export type Database = {
           phone?: string | null;
           total_orders?: number;
           total_spending?: number;
+          company_name?: string | null;
+          website?: string | null;
+          account_status?: string;
+          notes?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -1206,6 +1482,123 @@ export type Database = {
         };
         Returns: boolean;
       };
+      get_agency_dashboard_overview: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      get_agency_assistant_context: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      save_campaign: {
+        Args: {
+          p_business_id: string;
+          p_campaign_id: string | null;
+          p_customer_id: string;
+          p_name: string;
+          p_objective: string | null;
+          p_channels: string[];
+          p_budget: number;
+          p_spent: number;
+          p_lead_id: string | null;
+          p_start_date: string;
+          p_deadline: string;
+          p_status: Database["public"]["Enums"]["campaign_status"];
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["campaigns"]["Row"];
+      };
+      save_campaign_task: {
+        Args: {
+          p_business_id: string;
+          p_task_id: string | null;
+          p_campaign_id: string;
+          p_title: string;
+          p_description: string | null;
+          p_channel: string | null;
+          p_assigned_to: string | null;
+          p_priority: Database["public"]["Enums"]["task_priority"];
+          p_status: Database["public"]["Enums"]["task_status"];
+          p_due_date: string | null;
+        };
+        Returns: Database["public"]["Tables"]["campaign_tasks"]["Row"];
+      };
+      update_campaign_task_status: {
+        Args: {
+          p_business_id: string;
+          p_task_id: string;
+          p_status: Database["public"]["Enums"]["task_status"];
+        };
+        Returns: Database["public"]["Tables"]["campaign_tasks"]["Row"];
+      };
+      start_time_timer: {
+        Args: {
+          p_business_id: string;
+          p_engagement_id: string;
+          p_task_id: string | null;
+          p_description: string;
+          p_is_billable?: boolean;
+        };
+        Returns: Database["public"]["Tables"]["time_entries"]["Row"];
+      };
+      stop_time_timer: {
+        Args: {
+          p_business_id: string;
+          p_entry_id: string;
+        };
+        Returns: Database["public"]["Tables"]["time_entries"]["Row"];
+      };
+      log_manual_time_entry: {
+        Args: {
+          p_business_id: string;
+          p_engagement_id: string;
+          p_task_id: string | null;
+          p_entry_date: string;
+          p_duration_minutes: number;
+          p_description: string;
+          p_is_billable?: boolean;
+        };
+        Returns: Database["public"]["Tables"]["time_entries"]["Row"];
+      };
+      update_assigned_task_status: {
+        Args: {
+          p_business_id: string;
+          p_task_id: string;
+          p_status: Database["public"]["Enums"]["task_status"];
+        };
+        Returns: Database["public"]["Tables"]["engagement_tasks"]["Row"];
+      };
+      add_task_comment: {
+        Args: {
+          p_business_id: string;
+          p_task_id: string;
+          p_body: string;
+        };
+        Returns: Database["public"]["Tables"]["task_comments"]["Row"];
+      };
+      save_engagement_invoice: {
+        Args: {
+          p_business_id: string;
+          p_invoice_id: string | null;
+          p_engagement_id: string;
+          p_invoice_number: string;
+          p_title: string;
+          p_amount: number;
+          p_amount_paid: number;
+          p_issue_date: string;
+          p_due_date: string;
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["engagement_invoices"]["Row"];
+      };
+      record_invoice_payment: {
+        Args: {
+          p_business_id: string;
+          p_invoice_id: string;
+          p_amount_paid: number;
+        };
+        Returns: Database["public"]["Tables"]["engagement_invoices"]["Row"];
+      };
       get_consulting_dashboard_overview: {
         Args: { p_business_id: string };
         Returns: Json;
@@ -1313,6 +1706,12 @@ export type Database = {
       task_status: "todo" | "in_progress" | "review" | "done";
       business_role: "owner" | "admin" | "member";
       business_type: "retail" | "restaurant" | "services" | "other";
+      campaign_status:
+        | "planning"
+        | "active"
+        | "paused"
+        | "completed"
+        | "cancelled";
       order_status:
         | "pending"
         | "confirmed"

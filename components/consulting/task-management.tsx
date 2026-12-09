@@ -4,13 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
+  addTaskCommentAction,
   deleteEngagementTaskAction,
   saveEngagementTaskAction,
+  updateAssignedTaskStatusAction,
 } from "@/app/dashboard/tasks/actions";
 import type {
   EngagementStatus,
   EngagementTask,
   TaskActionResult,
+  TaskComment,
   TaskPriority,
   TaskStatus,
 } from "@/lib/validations/consulting";
@@ -29,6 +32,7 @@ type TaskDialog =
   | { mode: "create" }
   | { mode: "edit"; task: EngagementTask }
   | { mode: "delete"; task: EngagementTask }
+  | { mode: "notes"; task: EngagementTask }
   | null;
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -56,22 +60,33 @@ function formatDate(value: string) {
 
 export function TaskManagement({
   tasks: initialTasks,
+  comments: initialComments,
   engagements,
   staff,
+  currentUserId,
   canManage,
   loadError,
 }: {
   tasks: EngagementTask[];
+  comments: TaskComment[];
   engagements: EngagementOption[];
   staff: StaffOption[];
+  currentUserId: string;
   canManage: boolean;
   loadError: string | null;
 }) {
   const router = useRouter();
   const [tasks, setTasks] = useState<EngagementTask[]>(initialTasks);
-  const [statusFilter, setStatusFilter] = useState<"all" | TaskStatus>("all");
+  const [comments, setComments] = useState<TaskComment[]>(initialComments);
+  const [statusFilter, setStatusFilter] = useState<"all" | "my" | TaskStatus>(
+    canManage ? "all" : "my",
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [dialog, setDialog] = useState<TaskDialog>(null);
+  const [pendingStatusTaskId, setPendingStatusTaskId] = useState<string | null>(
+    null,
+  );
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
 
   const today = new Date().toISOString().slice(0, 10);
   const engagementById = useMemo(
@@ -83,10 +98,24 @@ export function TaskManagement({
     [staff],
   );
 
+  const commentsByTask = useMemo(() => {
+    const map = new Map<string, TaskComment[]>();
+    for (const comment of comments) {
+      const list = map.get(comment.task_id) ?? [];
+      list.push(comment);
+      map.set(comment.task_id, list);
+    }
+    return map;
+  }, [comments]);
+
   const filteredTasks = useMemo(() => {
     const normalized = searchQuery.trim().toLowerCase();
     return tasks.filter((task) => {
-      if (statusFilter !== "all" && task.status !== statusFilter) return false;
+      if (statusFilter === "my") {
+        if (task.assigned_to !== currentUserId) return false;
+      } else if (statusFilter !== "all" && task.status !== statusFilter) {
+        return false;
+      }
       if (!normalized) return true;
       const engagement = engagementById.get(task.engagement_id);
       const assignee = task.assigned_to
@@ -99,7 +128,7 @@ export function TaskManagement({
         assignee.toLowerCase().includes(normalized)
       );
     });
-  }, [tasks, statusFilter, searchQuery, engagementById, staffById]);
+  }, [tasks, statusFilter, searchQuery, engagementById, staffById, currentUserId]);
 
   const todoCount = tasks.filter((item) => item.status === "todo").length;
   const inProgressCount = tasks.filter(
@@ -125,6 +154,29 @@ export function TaskManagement({
     setTasks((current) => current.filter((item) => item.id !== taskId));
     setDialog(null);
     router.refresh();
+  }
+
+  async function handleQuickStatusChange(taskId: string, nextStatus: string) {
+    setPendingStatusTaskId(taskId);
+    setStatusFeedback(null);
+
+    try {
+      const response = await updateAssignedTaskStatusAction(taskId, nextStatus);
+      if (!response.success) {
+        setStatusFeedback(response.message ?? "Could not update task status.");
+        return;
+      }
+      if (response.task) {
+        setTasks((current) =>
+          current.map((item) =>
+            item.id === response.task!.id ? response.task! : item,
+          ),
+        );
+      }
+      router.refresh();
+    } finally {
+      setPendingStatusTaskId(null);
+    }
   }
 
   return (
@@ -154,6 +206,11 @@ export function TaskManagement({
       {loadError && (
         <p className="customer-page-error" role="alert">
           {loadError}
+        </p>
+      )}
+      {statusFeedback && (
+        <p className="customer-page-error" role="alert">
+          {statusFeedback}
         </p>
       )}
 
@@ -194,7 +251,8 @@ export function TaskManagement({
           <div className="appointment-filter-tabs" role="tablist">
             {(
               [
-                ["all", "All"],
+                ["my", "My assigned"],
+                ["all", "All tasks"],
                 ["todo", "To do"],
                 ["in_progress", "In progress"],
                 ["review", "In review"],
@@ -259,7 +317,7 @@ export function TaskManagement({
                   <th>Priority</th>
                   <th>Due date</th>
                   <th>Status</th>
-                  {canManage && <th className="team-actions-col">Actions</th>}
+                  <th className="team-actions-col">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -268,6 +326,9 @@ export function TaskManagement({
                   const assignee = task.assigned_to
                     ? staffById.get(task.assigned_to) ?? "Consultant"
                     : "Unassigned";
+                  const isAssignedToMe = task.assigned_to === currentUserId;
+                  const canUpdateTask = canManage || isAssignedToMe;
+                  const taskComments = commentsByTask.get(task.id) ?? [];
                   const isOverdue =
                     task.status !== "done" &&
                     Boolean(task.due_date) &&
@@ -303,30 +364,59 @@ export function TaskManagement({
                         </span>
                       </td>
                       <td>
-                        <span
-                          className={`consulting-task-pill status-${task.status}`}
-                        >
-                          {statusLabels[task.status]}
-                        </span>
+                        {canUpdateTask ? (
+                          <select
+                            aria-label={`Status for ${task.title}`}
+                            className="team-role-select"
+                            disabled={pendingStatusTaskId === task.id}
+                            onChange={(event) =>
+                              void handleQuickStatusChange(
+                                task.id,
+                                event.currentTarget.value,
+                              )
+                            }
+                            value={task.status}
+                          >
+                            <option value="todo">To do</option>
+                            <option value="in_progress">In progress</option>
+                            <option value="review">In review</option>
+                            <option value="done">Done</option>
+                          </select>
+                        ) : (
+                          <span
+                            className={`consulting-task-pill status-${task.status}`}
+                          >
+                            {statusLabels[task.status]}
+                          </span>
+                        )}
                       </td>
-                      {canManage && (
-                        <td className="team-actions-col team-invite-actions">
-                          <button
-                            className="settings-copy-button"
-                            onClick={() => setDialog({ mode: "edit", task })}
-                            type="button"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="customer-secondary-button team-remove-button"
-                            onClick={() => setDialog({ mode: "delete", task })}
-                            type="button"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      )}
+                      <td className="team-actions-col team-invite-actions">
+                        <button
+                          className="settings-copy-button"
+                          onClick={() => setDialog({ mode: "notes", task })}
+                          type="button"
+                        >
+                          Notes ({taskComments.length})
+                        </button>
+                        {canManage && (
+                          <>
+                            <button
+                              className="settings-copy-button"
+                              onClick={() => setDialog({ mode: "edit", task })}
+                              type="button"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="customer-secondary-button team-remove-button"
+                              onClick={() => setDialog({ mode: "delete", task })}
+                              type="button"
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -336,7 +426,22 @@ export function TaskManagement({
         )}
       </article>
 
-      {dialog && (
+      {dialog && dialog.mode === "notes" && (
+        <TaskNotesModal
+          canComment={
+            canManage || dialog.task.assigned_to === currentUserId
+          }
+          comments={commentsByTask.get(dialog.task.id) ?? []}
+          onClose={() => setDialog(null)}
+          onCommentAdded={(newComment) =>
+            setComments((current) => [...current, newComment])
+          }
+          staffById={staffById}
+          task={dialog.task}
+        />
+      )}
+
+      {dialog && dialog.mode !== "notes" && (
         <TaskDialogModal
           dialog={dialog}
           engagements={engagements}
@@ -645,6 +750,155 @@ function TaskDialogModal({
             </div>
           </form>
         )}
+      </section>
+    </div>
+  );
+}
+
+function TaskNotesModal({
+  task,
+  comments,
+  staffById,
+  canComment,
+  onClose,
+  onCommentAdded,
+}: {
+  task: EngagementTask;
+  comments: TaskComment[];
+  staffById: Map<string, string>;
+  canComment: boolean;
+  onClose: () => void;
+  onCommentAdded: (comment: TaskComment) => void;
+}) {
+  const router = useRouter();
+  const [body, setBody] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canComment || isSubmitting) return;
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const response = await addTaskCommentAction(task.id, body);
+      if (!response.success) {
+        setError(response.message);
+        return;
+      }
+      onCommentAdded(response.comment);
+      setBody("");
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not add progress note.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div
+      className="customer-modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !isSubmitting) onClose();
+      }}
+    >
+      <section
+        aria-labelledby="task-notes-title"
+        aria-modal="true"
+        className="customer-dialog"
+        role="dialog"
+      >
+        <div className="customer-dialog-heading">
+          <div>
+            <p className="overview-eyebrow">PROGRESS NOTES</p>
+            <h2 id="task-notes-title">{task.title}</h2>
+          </div>
+          <button
+            aria-label="Close dialog"
+            className="customer-dialog-close"
+            disabled={isSubmitting}
+            onClick={onClose}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="settings-form">
+          {comments.length === 0 ? (
+            <p className="settings-muted-note">
+              No progress notes added yet.
+            </p>
+          ) : (
+            <ul className="customer-appointment-list">
+              {comments.map((comment) => (
+                <li className="task-comment-item" key={comment.id}>
+                  <div className="task-comment-meta">
+                    <strong>
+                      {staffById.get(comment.author_id) ?? "Team member"}
+                    </strong>
+                    <small>{formatDate(comment.created_at)}</small>
+                  </div>
+                  <p>{comment.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {canComment ? (
+            <form className="settings-form" onSubmit={handleSubmit}>
+              <div className="form-field">
+                <label htmlFor="task-comment-body">Add progress note</label>
+                <textarea
+                  disabled={isSubmitting}
+                  id="task-comment-body"
+                  maxLength={1000}
+                  onChange={(event) => setBody(event.currentTarget.value)}
+                  placeholder="Share an update, blocker, or deliverable link..."
+                  required
+                  rows={2}
+                  value={body}
+                />
+              </div>
+              {error && (
+                <p className="customer-page-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="customer-dialog-actions">
+                <button
+                  className="customer-secondary-button"
+                  disabled={isSubmitting}
+                  onClick={onClose}
+                  type="button"
+                >
+                  Close
+                </button>
+                <button
+                  className="customer-primary-button"
+                  disabled={isSubmitting || !body.trim()}
+                  type="submit"
+                >
+                  {isSubmitting ? "Posting..." : "Post note"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="customer-dialog-actions">
+              <button
+                className="customer-secondary-button"
+                onClick={onClose}
+                type="button"
+              >
+                Close
+              </button>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
