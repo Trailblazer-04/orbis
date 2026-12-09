@@ -98,6 +98,10 @@ export async function askBusinessAssistant(
     enabledModuleSet.has("kitchen") ||
     enabledModuleSet.has("tables") ||
     enabledModuleSet.has("restaurant-services");
+  const hasEcommerceModules =
+    enabledModuleSet.has("fulfillment") ||
+    enabledModuleSet.has("returns") ||
+    enabledModuleSet.has("ecommerce-analytics");
 
   const [
     assistantResult,
@@ -109,6 +113,8 @@ export async function askBusinessAssistant(
     tablesResult,
     reservationsResult,
     restaurantServiceConfigsResult,
+    shipmentsResult,
+    returnsResult,
   ] = await Promise.all([
     context.supabase.rpc("get_business_assistant_context", {
       p_business_id: context.businessId,
@@ -161,6 +167,20 @@ export async function askBusinessAssistant(
           .from("restaurant_service_configs")
           .select("service_type, is_enabled, default_prep_minutes, service_fee")
           .eq("business_id", context.businessId)
+      : Promise.resolve({ data: null, error: null }),
+    hasEcommerceModules && enabledModuleSet.has("fulfillment")
+      ? context.supabase
+          .from("order_shipments")
+          .select("carrier, shipping_cost, status")
+          .eq("business_id", context.businessId)
+          .limit(200)
+      : Promise.resolve({ data: null, error: null }),
+    hasEcommerceModules && enabledModuleSet.has("returns")
+      ? context.supabase
+          .from("order_returns")
+          .select("return_number, reason, status, refund_amount, stock_restocked")
+          .eq("business_id", context.businessId)
+          .limit(200)
       : Promise.resolve({ data: null, error: null }),
   ]);
 
@@ -251,6 +271,38 @@ export async function askBusinessAssistant(
         : undefined,
       serviceChannels: enabledModuleSet.has("restaurant-services")
         ? serviceConfigs
+        : undefined,
+    };
+  }
+  if (hasEcommerceModules) {
+    const shipments = shipmentsResult.data ?? [];
+    const returns = returnsResult.data ?? [];
+    businessContext.ecommerceOperations = {
+      fulfillmentSummary: enabledModuleSet.has("fulfillment")
+        ? {
+            totalShipments: shipments.length,
+            packedOrUnfulfilled: shipments.filter(
+              (s) => s.status === "unfulfilled" || s.status === "packed",
+            ).length,
+            inTransit: shipments.filter(
+              (s) => s.status === "shipped" || s.status === "in_transit",
+            ).length,
+            delivered: shipments.filter((s) => s.status === "delivered").length,
+            failed: shipments.filter((s) => s.status === "failed").length,
+          }
+        : undefined,
+      returnsSummary: enabledModuleSet.has("returns")
+        ? {
+            totalReturns: returns.length,
+            openReturns: returns.filter(
+              (r) => r.status === "requested" || r.status === "approved",
+            ).length,
+            refundedCount: returns.filter((r) => r.status === "refunded")
+              .length,
+            totalRefundedAmount: returns
+              .filter((r) => r.status === "refunded")
+              .reduce((sum, r) => sum + Number(r.refund_amount), 0),
+          }
         : undefined,
     };
   }

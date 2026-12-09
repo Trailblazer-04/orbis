@@ -82,6 +82,14 @@ const actionLinks: Record<
     href: "/dashboard/bom",
     label: "Review bill of materials",
   },
+  review_fulfillment: {
+    href: "/dashboard/fulfillment",
+    label: "Review shipping & fulfillment",
+  },
+  review_returns: {
+    href: "/dashboard/returns",
+    label: "Review returns & refunds",
+  },
 };
 
 function formatDate(value: string) {

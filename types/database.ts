@@ -468,6 +468,222 @@ export type Database = {
         };
         Relationships: [];
       };
+      storefront_settings: {
+        Row: {
+          id: string;
+          business_id: string;
+          store_slug: string;
+          store_name: string;
+          tagline: string | null;
+          is_published: boolean;
+          support_email: string | null;
+          free_shipping_threshold: number | null;
+          shipping_options: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          store_slug: string;
+          store_name: string;
+          tagline?: string | null;
+          is_published?: boolean;
+          support_email?: string | null;
+          free_shipping_threshold?: number | null;
+          shipping_options?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          store_slug?: string;
+          store_name?: string;
+          tagline?: string | null;
+          is_published?: boolean;
+          support_email?: string | null;
+          free_shipping_threshold?: number | null;
+          shipping_options?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      storefront_listings: {
+        Row: {
+          id: string;
+          business_id: string;
+          product_id: string;
+          is_listed: boolean;
+          is_featured: boolean;
+          image_url: string | null;
+          store_description: string | null;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          product_id: string;
+          is_listed?: boolean;
+          is_featured?: boolean;
+          image_url?: string | null;
+          store_description?: string | null;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          product_id?: string;
+          is_listed?: boolean;
+          is_featured?: boolean;
+          image_url?: string | null;
+          store_description?: string | null;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      order_shipments: {
+        Row: {
+          id: string;
+          business_id: string;
+          order_id: string;
+          carrier: string;
+          tracking_number: string | null;
+          shipping_method: string;
+          shipping_address: string;
+          shipping_cost: number;
+          status: Database["public"]["Enums"]["fulfillment_status"];
+          notes: string | null;
+          shipped_at: string | null;
+          delivered_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          order_id: string;
+          carrier: string;
+          tracking_number?: string | null;
+          shipping_method?: string;
+          shipping_address: string;
+          shipping_cost?: number;
+          status?: Database["public"]["Enums"]["fulfillment_status"];
+          notes?: string | null;
+          shipped_at?: string | null;
+          delivered_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          order_id?: string;
+          carrier?: string;
+          tracking_number?: string | null;
+          shipping_method?: string;
+          shipping_address?: string;
+          shipping_cost?: number;
+          status?: Database["public"]["Enums"]["fulfillment_status"];
+          notes?: string | null;
+          shipped_at?: string | null;
+          delivered_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      order_returns: {
+        Row: {
+          id: string;
+          business_id: string;
+          return_number: string;
+          order_id: string;
+          customer_id: string | null;
+          reason: string;
+          status: Database["public"]["Enums"]["return_status"];
+          refund_amount: number;
+          restock_inventory: boolean;
+          stock_restocked: boolean;
+          notes: string | null;
+          resolved_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          return_number?: string;
+          order_id: string;
+          customer_id?: string | null;
+          reason: string;
+          status?: Database["public"]["Enums"]["return_status"];
+          refund_amount?: number;
+          restock_inventory?: boolean;
+          stock_restocked?: boolean;
+          notes?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          return_number?: string;
+          order_id?: string;
+          customer_id?: string | null;
+          reason?: string;
+          status?: Database["public"]["Enums"]["return_status"];
+          refund_amount?: number;
+          restock_inventory?: boolean;
+          stock_restocked?: boolean;
+          notes?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      order_return_items: {
+        Row: {
+          id: string;
+          business_id: string;
+          return_id: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          quantity: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          return_id: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          quantity: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          return_id?: string;
+          product_id?: string;
+          product_name?: string;
+          product_sku?: string;
+          quantity?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       restaurant_service_configs: {
         Row: {
           id: string;
@@ -1836,6 +2052,7 @@ export type Database = {
           service_type: Database["public"]["Enums"]["restaurant_service_type"] | null;
           delivery_address: string | null;
           service_fee: number;
+          checkout_idempotency_key: string | null;
           order_date: string;
           created_at: string;
           updated_at: string;
@@ -1857,6 +2074,7 @@ export type Database = {
           service_type?: Database["public"]["Enums"]["restaurant_service_type"] | null;
           delivery_address?: string | null;
           service_fee?: number;
+          checkout_idempotency_key?: string | null;
           order_date?: string;
           created_at?: string;
           updated_at?: string;
@@ -1878,6 +2096,7 @@ export type Database = {
           service_type?: Database["public"]["Enums"]["restaurant_service_type"] | null;
           delivery_address?: string | null;
           service_fee?: number;
+          checkout_idempotency_key?: string | null;
           order_date?: string;
           created_at?: string;
           updated_at?: string;
@@ -2287,6 +2506,55 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      place_storefront_order: {
+        Args: {
+          p_store_slug: string;
+          p_idempotency_key: string;
+          p_customer_name: string;
+          p_customer_email: string | null;
+          p_customer_phone: string | null;
+          p_shipping_address: string;
+          p_shipping_method: string;
+          p_shipping_cost: number;
+          p_payment_mode: string;
+          p_items: Json;
+        };
+        Returns: Json;
+      };
+      upsert_order_shipment: {
+        Args: {
+          p_business_id: string;
+          p_order_id: string;
+          p_carrier: string;
+          p_tracking_number: string | null;
+          p_shipping_method: string;
+          p_shipping_address: string;
+          p_shipping_cost: number;
+          p_status: Database["public"]["Enums"]["fulfillment_status"];
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["order_shipments"]["Row"];
+      };
+      create_order_return: {
+        Args: {
+          p_business_id: string;
+          p_order_id: string;
+          p_reason: string;
+          p_refund_amount: number;
+          p_restock_inventory: boolean;
+          p_notes: string | null;
+          p_items: Json;
+        };
+        Returns: Database["public"]["Tables"]["order_returns"]["Row"];
+      };
+      transition_order_return: {
+        Args: {
+          p_business_id: string;
+          p_return_id: string;
+          p_next_status: Database["public"]["Enums"]["return_status"];
+        };
+        Returns: Database["public"]["Tables"]["order_returns"]["Row"];
+      };
       transition_table_reservation: {
         Args: {
           p_business_id: string;
@@ -2804,6 +3072,8 @@ export type Database = {
       };
     };
     Enums: {
+      fulfillment_status: "unfulfilled" | "packed" | "shipped" | "in_transit" | "delivered" | "failed";
+      return_status: "requested" | "approved" | "received" | "refunded" | "rejected";
       restaurant_service_type: "dine_in" | "takeaway" | "delivery";
       dining_table_status: "available" | "occupied" | "reserved" | "cleaning";
       reservation_status: "pending" | "confirmed" | "seated" | "completed" | "cancelled" | "no_show";

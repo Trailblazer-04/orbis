@@ -29,6 +29,10 @@ export type DashboardIconName =
   | "kitchen"
   | "tables"
   | "restaurant-services"
+  | "fulfillment"
+  | "returns"
+  | "ecommerce-analytics"
+  | "storefront"
   | "team"
   | "settings";
 
@@ -131,6 +135,33 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
       <path d="M5 12a7 7 0 0 1 14 0" />
       <path d="M12 5V3" />
       <path d="M3 16h18" />
+    </>
+  ),
+  fulfillment: (
+    <>
+      <rect x="1" y="3" width="15" height="13" rx="1" />
+      <path d="M16 8h4l3 3v5h-7V8z" />
+      <circle cx="5.5" cy="18.5" r="2.5" />
+      <circle cx="18.5" cy="18.5" r="2.5" />
+    </>
+  ),
+  returns: (
+    <>
+      <path d="M3 7v6h6" />
+      <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+    </>
+  ),
+  "ecommerce-analytics": (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M7 15l4-4 3 3 5-6" />
+    </>
+  ),
+  storefront: (
+    <>
+      <path d="M3 9l1-5h16l1 5" />
+      <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+      <path d="M5 12v8h14v-8" />
     </>
   ),
   settings: (
