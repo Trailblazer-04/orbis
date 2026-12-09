@@ -8,6 +8,8 @@ export type DashboardIconName =
   | "orders"
   | "insights"
   | "command-center"
+  | "services"
+  | "appointments"
   | "team"
   | "settings";
 
@@ -69,6 +71,18 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
       <path d="M3 19.5c.6-3.2 2.8-5 6-5s5.4 1.8 6 5" />
       <circle cx="17" cy="9.5" r="2.5" />
       <path d="M16.5 14.8c2.3.5 3.9 2 4.5 4.7" />
+    </>
+  ),
+  services: (
+    <>
+      <rect x="3.5" y="6.5" width="17" height="13" rx="2" />
+      <path d="M8.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v1.5M3.5 11.5h17" />
+    </>
+  ),
+  appointments: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M8 3.5v3M16 3.5v3M3.5 9.5h17M8.5 14l2 2 4.5-4.5" />
     </>
   ),
 };

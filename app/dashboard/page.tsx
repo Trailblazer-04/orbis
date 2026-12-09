@@ -3,6 +3,8 @@ import {
   DashboardOverview,
   DashboardOverviewError,
 } from "@/components/dashboard/dashboard-overview";
+import { ServiceOverview } from "@/components/dashboard/service-overview";
+import { serviceOverviewMetricsSchema } from "@/lib/validations/appointment";
 import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-overview";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 
@@ -26,6 +28,49 @@ export default async function DashboardPage() {
 
   const { supabase, businessId } = context;
   const enabledModules = new Set(context.enabledModuleKeys);
+  const isServiceOverview =
+    (enabledModules.has("services") || enabledModules.has("appointments")) &&
+    !enabledModules.has("orders");
+
+  if (isServiceOverview) {
+    const [serviceResult, customerCountResult] = await Promise.all([
+      supabase.rpc("get_service_dashboard_overview", {
+        p_business_id: businessId,
+      }),
+      enabledModules.has("customers")
+        ? supabase
+            .from("customers")
+            .select("id", { count: "exact", head: true })
+            .eq("business_id", businessId)
+        : Promise.resolve({ count: 0, error: null }),
+    ]);
+
+    const parsedServiceMetrics = serviceOverviewMetricsSchema.safeParse(
+      serviceResult.data,
+    );
+    if (
+      serviceResult.error ||
+      !parsedServiceMetrics.success ||
+      customerCountResult.error
+    ) {
+      console.error("[Overview] Service overview lookup failed.", {
+        serviceCode: serviceResult.error?.code,
+        customerCode: customerCountResult.error?.code,
+        invalidMetrics: !parsedServiceMetrics.success,
+      });
+      return <DashboardOverviewError />;
+    }
+
+    return (
+      <ServiceOverview
+        asOfDate={new Date().toISOString().slice(0, 10)}
+        enabledModuleKeys={context.enabledModuleKeys}
+        metrics={parsedServiceMetrics.data}
+        totalCustomers={customerCountResult.count ?? 0}
+      />
+    );
+  }
+
   const [metricsResult, ordersResult, customersResult, movementsResult] =
     await Promise.all([
       supabase.rpc("get_business_dashboard_overview", {

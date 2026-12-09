@@ -85,12 +85,22 @@ export async function askBusinessAssistant(
     };
   }
 
-  const { data: assistantContext, error: contextError } = await context.supabase.rpc(
-    "get_business_assistant_context",
-    { p_business_id: context.businessId },
-  );
+  const enabledModuleSet = new Set(context.enabledModuleKeys);
+  const hasServiceModules =
+    enabledModuleSet.has("services") || enabledModuleSet.has("appointments");
 
-  if (contextError || !assistantContext) {
+  const [assistantResult, serviceResult] = await Promise.all([
+    context.supabase.rpc("get_business_assistant_context", {
+      p_business_id: context.businessId,
+    }),
+    hasServiceModules
+      ? context.supabase.rpc("get_service_assistant_context", {
+          p_business_id: context.businessId,
+        })
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+
+  if (assistantResult.error || !assistantResult.data) {
     return {
       success: false,
       message: "We couldn't retrieve your business data. Please try again.",
@@ -98,14 +108,18 @@ export async function askBusinessAssistant(
   }
 
   const businessContext = filterAssistantContext(
-    assistantContext,
-    new Set(context.enabledModuleKeys),
+    assistantResult.data,
+    enabledModuleSet,
   );
   if (!businessContext) {
     return {
       success: false,
       message: "We couldn't validate your business data. Please try again.",
     };
+  }
+
+  if (hasServiceModules && serviceResult.data && !serviceResult.error) {
+    businessContext.serviceOperations = serviceResult.data;
   }
 
   return getAssistantAnswer({

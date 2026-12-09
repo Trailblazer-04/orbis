@@ -6872,3 +6872,202 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+.service-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.service-page-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 38px);
+  letter-spacing: -0.04em;
+}
+
+.service-page-subtitle {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.service-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.service-toolbar,
+.appointment-toolbar {
+  flex-wrap: wrap;
+}
+
+.service-name-cell {
+  display: grid;
+  gap: 3px;
+}
+
+.service-name-cell small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.service-price-cell {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.service-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.service-empty-state h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.service-empty-state p {
+  margin: 0;
+  max-width: 440px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.service-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.appointment-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.appointment-tab {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.appointment-tab.is-active {
+  border-color: var(--green);
+  background: #edf5ef;
+  color: var(--green-dark);
+}
+
+.appointment-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.appointment-status-pill.status-pending {
+  background: #fef6e7;
+  color: #8f5c14;
+}
+
+.appointment-status-pill.status-confirmed {
+  background: #eef4fb;
+  color: #21568a;
+}
+
+.appointment-status-pill.status-completed {
+  background: #edf5ef;
+  color: var(--green-dark);
+}
+
+.appointment-status-pill.status-cancelled,
+.appointment-status-pill.status-no_show {
+  background: #fdf0ef;
+  color: var(--danger);
+}
+
+.service-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.service-overview-panel {
+  display: grid;
+  align-content: start;
+}
+
+.service-chart-body {
+  padding: 18px;
+}
+
+.service-breakdown-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 18px;
+}
+
+.service-breakdown-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f3f0;
+}
+
+.service-breakdown-list > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.service-breakdown-list dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.service-breakdown-list dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .service-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .service-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .service-summary-strip {
+    grid-template-columns: 1fr;
+  }
+}

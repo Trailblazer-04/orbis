@@ -165,6 +165,144 @@ export type Database = {
           },
         ];
       };
+      appointments: {
+        Row: {
+          id: string;
+          business_id: string;
+          appointment_number: string;
+          customer_id: string;
+          customer_name: string;
+          customer_email: string | null;
+          customer_phone: string | null;
+          service_id: string;
+          service_name: string;
+          duration_minutes: number;
+          price: number;
+          assigned_to: string | null;
+          scheduled_date: string;
+          start_time: string;
+          status: Database["public"]["Enums"]["appointment_status"];
+          amount_paid: number;
+          payment_status: Database["public"]["Enums"]["payment_status"];
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          appointment_number?: string;
+          customer_id: string;
+          customer_name: string;
+          customer_email?: string | null;
+          customer_phone?: string | null;
+          service_id: string;
+          service_name: string;
+          duration_minutes: number;
+          price: number;
+          assigned_to?: string | null;
+          scheduled_date: string;
+          start_time: string;
+          status?: Database["public"]["Enums"]["appointment_status"];
+          amount_paid?: number;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          appointment_number?: string;
+          customer_id?: string;
+          customer_name?: string;
+          customer_email?: string | null;
+          customer_phone?: string | null;
+          service_id?: string;
+          service_name?: string;
+          duration_minutes?: number;
+          price?: number;
+          assigned_to?: string | null;
+          scheduled_date?: string;
+          start_time?: string;
+          status?: Database["public"]["Enums"]["appointment_status"];
+          amount_paid?: number;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointments_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointments_business_customer_fkey";
+            columns: ["business_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["business_id", "id"];
+          },
+          {
+            foreignKeyName: "appointments_business_service_fkey";
+            columns: ["business_id", "service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      services: {
+        Row: {
+          id: string;
+          business_id: string;
+          name: string;
+          category: string;
+          description: string | null;
+          price: number;
+          duration_minutes: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          name: string;
+          category: string;
+          description?: string | null;
+          price: number;
+          duration_minutes: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          name?: string;
+          category?: string;
+          description?: string | null;
+          price?: number;
+          duration_minutes?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "services_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_invitations: {
         Row: {
           id: string;
@@ -947,6 +1085,37 @@ export type Database = {
         };
         Returns: boolean;
       };
+      get_service_dashboard_overview: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      get_service_assistant_context: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      save_appointment: {
+        Args: {
+          p_business_id: string;
+          p_appointment_id: string | null;
+          p_customer_id: string;
+          p_service_id: string;
+          p_assigned_to: string | null;
+          p_scheduled_date: string;
+          p_start_time: string;
+          p_amount_paid: number;
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["appointments"]["Row"];
+      };
+      update_appointment_status: {
+        Args: {
+          p_business_id: string;
+          p_appointment_id: string;
+          p_status: Database["public"]["Enums"]["appointment_status"];
+          p_amount_paid: number;
+        };
+        Returns: Database["public"]["Tables"]["appointments"]["Row"];
+      };
       decide_business_insight_action: {
         Args: {
           p_business_id: string;
@@ -957,6 +1126,12 @@ export type Database = {
       };
     };
     Enums: {
+      appointment_status:
+        | "pending"
+        | "confirmed"
+        | "completed"
+        | "cancelled"
+        | "no_show";
       business_role: "owner" | "admin" | "member";
       business_type: "retail" | "restaurant" | "services" | "other";
       order_status:
