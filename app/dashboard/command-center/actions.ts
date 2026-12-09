@@ -90,22 +90,30 @@ export async function askBusinessAssistant(
     enabledModuleSet.has("services") || enabledModuleSet.has("appointments");
   const hasConsultingModules =
     enabledModuleSet.has("engagements") || enabledModuleSet.has("tasks");
+  const hasAgencyModules =
+    enabledModuleSet.has("campaigns") || enabledModuleSet.has("campaign-tasks");
 
-  const [assistantResult, serviceResult, consultingResult] = await Promise.all([
-    context.supabase.rpc("get_business_assistant_context", {
-      p_business_id: context.businessId,
-    }),
-    hasServiceModules
-      ? context.supabase.rpc("get_service_assistant_context", {
-          p_business_id: context.businessId,
-        })
-      : Promise.resolve({ data: null, error: null }),
-    hasConsultingModules
-      ? context.supabase.rpc("get_consulting_assistant_context", {
-          p_business_id: context.businessId,
-        })
-      : Promise.resolve({ data: null, error: null }),
-  ]);
+  const [assistantResult, serviceResult, consultingResult, agencyResult] =
+    await Promise.all([
+      context.supabase.rpc("get_business_assistant_context", {
+        p_business_id: context.businessId,
+      }),
+      hasServiceModules
+        ? context.supabase.rpc("get_service_assistant_context", {
+            p_business_id: context.businessId,
+          })
+        : Promise.resolve({ data: null, error: null }),
+      hasConsultingModules
+        ? context.supabase.rpc("get_consulting_assistant_context", {
+            p_business_id: context.businessId,
+          })
+        : Promise.resolve({ data: null, error: null }),
+      hasAgencyModules
+        ? context.supabase.rpc("get_agency_assistant_context", {
+            p_business_id: context.businessId,
+          })
+        : Promise.resolve({ data: null, error: null }),
+    ]);
 
   if (assistantResult.error || !assistantResult.data) {
     return {
@@ -130,6 +138,9 @@ export async function askBusinessAssistant(
   }
   if (hasConsultingModules && consultingResult.data && !consultingResult.error) {
     businessContext.consultingOperations = consultingResult.data;
+  }
+  if (hasAgencyModules && agencyResult.data && !agencyResult.error) {
+    businessContext.agencyOperations = agencyResult.data;
   }
 
   return getAssistantAnswer({

@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
+import { AgencyOverview } from "@/components/dashboard/agency-overview";
 import { ConsultingOverview } from "@/components/dashboard/consulting-overview";
 import {
   DashboardOverview,
   DashboardOverviewError,
 } from "@/components/dashboard/dashboard-overview";
 import { ServiceOverview } from "@/components/dashboard/service-overview";
+import { agencyOverviewMetricsSchema } from "@/lib/validations/agency";
 import { consultingOverviewMetricsSchema } from "@/lib/validations/consulting";
 import { serviceOverviewMetricsSchema } from "@/lib/validations/appointment";
 import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-overview";
@@ -30,6 +32,34 @@ export default async function DashboardPage() {
 
   const { supabase, businessId } = context;
   const enabledModules = new Set(context.enabledModuleKeys);
+  const isAgencyOverview =
+    enabledModules.has("campaigns") && !enabledModules.has("orders");
+
+  if (isAgencyOverview) {
+    const agencyResult = await supabase.rpc("get_agency_dashboard_overview", {
+      p_business_id: businessId,
+    });
+
+    const parsedAgency = agencyOverviewMetricsSchema.safeParse(
+      agencyResult.data,
+    );
+    if (agencyResult.error || !parsedAgency.success) {
+      console.error("[Overview] Agency overview lookup failed.", {
+        agencyCode: agencyResult.error?.code,
+        invalidMetrics: !parsedAgency.success,
+      });
+      return <DashboardOverviewError />;
+    }
+
+    return (
+      <AgencyOverview
+        asOfDate={new Date().toISOString().slice(0, 10)}
+        enabledModuleKeys={context.enabledModuleKeys}
+        metrics={parsedAgency.data}
+      />
+    );
+  }
+
   const isConsultingOverview =
     enabledModules.has("engagements") && !enabledModules.has("orders");
 

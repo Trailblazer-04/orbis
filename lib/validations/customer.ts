@@ -35,6 +35,28 @@ export const customerSchema = z.object({
     .max(120, "Name must be 120 characters or fewer."),
   email: optionalEmailSchema,
   phone: optionalPhoneSchema,
+  company_name: z
+    .string()
+    .trim()
+    .max(120, "Company name must be 120 characters or fewer.")
+    .optional()
+    .transform((value) => (value ? value : null)),
+  website: z
+    .string()
+    .trim()
+    .max(254, "Website must be 254 characters or fewer.")
+    .optional()
+    .transform((value) => (value ? value : null)),
+  account_status: z
+    .enum(["lead", "active", "paused", "archived"])
+    .optional()
+    .default("active"),
+  notes: z
+    .string()
+    .trim()
+    .max(1000, "Notes must be 1000 characters or fewer.")
+    .optional()
+    .transform((value) => (value ? value : null)),
 });
 
 export const customerIdSchema = z.uuid("Invalid customer.");

@@ -7221,3 +7221,31 @@ a:hover {
   color: #34443a;
   line-height: 1.5;
 }
+
+
+.agency-channel-list,
+.agency-channel-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agency-channel-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f7f9f7;
+  color: #3e4e44;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.agency-task-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

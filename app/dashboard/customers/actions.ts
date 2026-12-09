@@ -45,6 +45,10 @@ function getCustomerInput(formData: FormData) {
     name: formData.get("name"),
     email: formData.get("email") ?? "",
     phone: formData.get("phone") ?? "",
+    company_name: formData.get("companyName") ?? "",
+    website: formData.get("website") ?? "",
+    account_status: formData.get("accountStatus") || "active",
+    notes: formData.get("notes") ?? "",
   });
 }
 

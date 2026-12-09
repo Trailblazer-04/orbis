@@ -9,11 +9,23 @@ import {
 } from "@/app/dashboard/customers/actions";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
 import type { AppointmentStatus } from "@/lib/validations/appointment";
+import type { CampaignStatus } from "@/lib/validations/agency";
 import type { EngagementStatus } from "@/lib/validations/consulting";
 import type {
   Customer,
   CustomerActionResult,
 } from "@/lib/validations/customer";
+
+export type CustomerCampaignSummary = {
+  id: string;
+  customer_id: string;
+  campaign_number: string;
+  name: string;
+  deadline: string;
+  status: CampaignStatus;
+  budget: number;
+  spent: number;
+};
 
 export type CustomerEngagementSummary = {
   id: string;
@@ -100,20 +112,39 @@ const engagementStatusLabels: Record<EngagementStatus, string> = {
   cancelled: "Cancelled",
 };
 
+const campaignStatusLabels: Record<CampaignStatus, string> = {
+  planning: "Planning",
+  active: "Active",
+  paused: "Paused",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+const accountStatusLabels: Record<string, string> = {
+  lead: "Lead",
+  active: "Active",
+  paused: "Paused",
+  archived: "Archived",
+};
+
 export function CustomerManagement({
   customers: initialCustomers,
   appointments = [],
   engagements = [],
+  campaigns = [],
   isServiceBusiness = false,
   isConsultingBusiness = false,
+  isAgencyBusiness = false,
   canManage,
   loadError,
 }: {
   customers: Customer[];
   appointments?: CustomerAppointmentSummary[];
   engagements?: CustomerEngagementSummary[];
+  campaigns?: CustomerCampaignSummary[];
   isServiceBusiness?: boolean;
   isConsultingBusiness?: boolean;
+  isAgencyBusiness?: boolean;
   canManage: boolean;
   loadError: string | null;
 }) {
@@ -143,6 +174,16 @@ export function CustomerManagement({
     return map;
   }, [engagements]);
 
+  const campaignsByCustomer = useMemo(() => {
+    const map = new Map<string, CustomerCampaignSummary[]>();
+    for (const campaign of campaigns) {
+      const list = map.get(campaign.customer_id) ?? [];
+      list.push(campaign);
+      map.set(campaign.customer_id, list);
+    }
+    return map;
+  }, [campaigns]);
+
   useEffect(() => {
     setCustomers(initialCustomers);
   }, [initialCustomers]);
@@ -165,7 +206,8 @@ export function CustomerManagement({
       const matchesSearch =
         !normalizedSearch ||
         customer.name.toLocaleLowerCase().includes(normalizedSearch) ||
-        customer.email?.toLocaleLowerCase().includes(normalizedSearch);
+        customer.email?.toLocaleLowerCase().includes(normalizedSearch) ||
+        customer.company_name?.toLocaleLowerCase().includes(normalizedSearch);
 
       const matchesFilter =
         filter === "all" ||
@@ -198,10 +240,14 @@ export function CustomerManagement({
     <section className="customers-page">
       <div className="customers-page-heading">
         <div>
-          <p className="overview-eyebrow">RELATIONSHIPS</p>
-          <h1>Customers</h1>
+          <p className="overview-eyebrow">
+            {isAgencyBusiness ? "CLIENT ACCOUNTS" : "RELATIONSHIPS"}
+          </p>
+          <h1>{isAgencyBusiness ? "Agency Clients" : "Customers"}</h1>
           <p className="customers-page-subtitle">
-            Keep customer details organized and close at hand.
+            {isAgencyBusiness
+              ? "Manage client companies, primary contacts, account status, and campaign history."
+              : "Keep customer details organized and close at hand."}
           </p>
         </div>
         {canManage && (
@@ -335,12 +381,16 @@ export function CustomerManagement({
                       ? "Total appointments"
                       : isConsultingBusiness
                         ? "Engagements"
-                        : "Total orders"}
+                        : isAgencyBusiness
+                          ? "Campaigns"
+                          : "Total orders"}
                   </th>
                   <th scope="col">
                     {isServiceBusiness || isConsultingBusiness
                       ? "Total spent"
-                      : "Total spending"}
+                      : isAgencyBusiness
+                        ? "Account status"
+                        : "Total spending"}
                   </th>
                   <th scope="col">Date added</th>
                   <th scope="col">
@@ -354,6 +404,8 @@ export function CustomerManagement({
                     appointmentsByCustomer.get(customer.id) ?? [];
                   const customerEngagements =
                     engagementsByCustomer.get(customer.id) ?? [];
+                  const customerCampaigns =
+                    campaignsByCustomer.get(customer.id) ?? [];
                   const serviceSpent = customerAppointments
                     .filter(
                       (item) =>
@@ -373,7 +425,14 @@ export function CustomerManagement({
                           {getInitials(customer.name)}
                         </span>
                         <span className="customer-identity-copy">
-                          <strong>{customer.name}</strong>
+                          <strong>
+                            {isAgencyBusiness && customer.company_name
+                              ? customer.company_name
+                              : customer.name}
+                          </strong>
+                          {isAgencyBusiness && customer.company_name && (
+                            <small>{customer.name}</small>
+                          )}
                         </span>
                       </div>
                     </td>
@@ -388,15 +447,30 @@ export function CustomerManagement({
                         ? customerAppointments.length
                         : isConsultingBusiness
                           ? customerEngagements.length
-                          : customer.total_orders}
+                          : isAgencyBusiness
+                            ? customerCampaigns.length
+                            : customer.total_orders}
                     </td>
                     <td className="customer-spending">
-                      {currencyFormatter.format(
-                        isServiceBusiness
-                          ? serviceSpent
-                          : isConsultingBusiness
-                            ? consultingSpent
-                            : customer.total_spending,
+                      {isAgencyBusiness ? (
+                        <span
+                          className={`settings-role-pill ${
+                            customer.account_status === "active"
+                              ? "role-owner"
+                              : ""
+                          }`}
+                        >
+                          {accountStatusLabels[customer.account_status] ??
+                            "Active"}
+                        </span>
+                      ) : (
+                        currencyFormatter.format(
+                          isServiceBusiness
+                            ? serviceSpent
+                            : isConsultingBusiness
+                              ? consultingSpent
+                              : customer.total_spending,
+                        )
                       )}
                     </td>
                     <td>
@@ -452,6 +526,11 @@ export function CustomerManagement({
               ? appointmentsByCustomer.get(dialog.customer.id) ?? []
               : []
           }
+          campaigns={
+            "customer" in dialog
+              ? campaignsByCustomer.get(dialog.customer.id) ?? []
+              : []
+          }
           canManage={canManage}
           dialog={dialog}
           engagements={
@@ -459,6 +538,7 @@ export function CustomerManagement({
               ? engagementsByCustomer.get(dialog.customer.id) ?? []
               : []
           }
+          isAgencyBusiness={isAgencyBusiness}
           isConsultingBusiness={isConsultingBusiness}
           isServiceBusiness={isServiceBusiness}
           onClose={() => {
@@ -478,8 +558,10 @@ function CustomerDialog({
   dialog,
   appointments,
   engagements,
+  campaigns,
   isServiceBusiness,
   isConsultingBusiness,
+  isAgencyBusiness,
   canManage,
   onClose,
   onSaved,
@@ -489,8 +571,10 @@ function CustomerDialog({
   dialog: Exclude<CustomerDialog, null>;
   appointments: CustomerAppointmentSummary[];
   engagements: CustomerEngagementSummary[];
+  campaigns: CustomerCampaignSummary[];
   isServiceBusiness: boolean;
   isConsultingBusiness: boolean;
+  isAgencyBusiness: boolean;
   canManage: boolean;
   onClose: () => void;
   onSaved: (customer: Customer) => void;
@@ -739,6 +823,33 @@ function CustomerDialog({
                     </dd>
                   </div>
                 </>
+              ) : isAgencyBusiness ? (
+                <>
+                  <div>
+                    <dt>Company</dt>
+                    <dd>{customer.company_name || "Not provided"}</dd>
+                  </div>
+                  <div>
+                    <dt>Account status</dt>
+                    <dd>
+                      {accountStatusLabels[customer.account_status] ?? "Active"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Website</dt>
+                    <dd>{customer.website || "Not provided"}</dd>
+                  </div>
+                  <div>
+                    <dt>Total budget</dt>
+                    <dd>
+                      {currencyFormatter.format(
+                        campaigns
+                          .filter((item) => item.status !== "cancelled")
+                          .reduce((sum, item) => sum + Number(item.budget), 0),
+                      )}
+                    </dd>
+                  </div>
+                </>
               ) : (
                 <>
                   <div>
@@ -752,6 +863,56 @@ function CustomerDialog({
                 </>
               )}
             </dl>
+            {isAgencyBusiness && customer.notes && (
+              <p className="settings-muted-note">{customer.notes}</p>
+            )}
+            {isAgencyBusiness && (
+              <div className="customer-appointments-section">
+                <div className="settings-modules-header">
+                  <h3>Client campaigns</h3>
+                  <Link
+                    className="settings-inline-link"
+                    href="/dashboard/campaigns"
+                  >
+                    Open campaigns
+                  </Link>
+                </div>
+                {campaigns.length === 0 ? (
+                  <p className="settings-muted-note">
+                    No campaigns created for this client yet.
+                  </p>
+                ) : (
+                  <ul className="customer-appointment-list">
+                    {campaigns.slice(0, 6).map((item) => (
+                      <li className="customer-appointment-item" key={item.id}>
+                        <div>
+                          <strong>
+                            {item.name} · {item.campaign_number}
+                          </strong>
+                          <small>
+                            Due{" "}
+                            {dateFormatter.format(
+                              new Date(`${item.deadline.slice(0, 10)}T12:00:00Z`),
+                            )}
+                          </small>
+                        </div>
+                        <div className="customer-appointment-meta">
+                          <span
+                            className={`consulting-status-pill status-${item.status === "planning" ? "upcoming" : item.status}`}
+                          >
+                            {campaignStatusLabels[item.status]}
+                          </span>
+                          <small>
+                            {currencyFormatter.format(Number(item.spent))} /{" "}
+                            {currencyFormatter.format(Number(item.budget))}
+                          </small>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {isConsultingBusiness && (
               <div className="customer-appointments-section">
                 <div className="settings-modules-header">
@@ -869,7 +1030,9 @@ function CustomerDialog({
         ) : (
           <form className="customer-form" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="customer-name">Name</label>
+              <label htmlFor="customer-name">
+                {isAgencyBusiness ? "Primary contact name" : "Name"}
+              </label>
               <input
                 autoFocus
                 aria-invalid={Boolean(fieldErrors?.name)}
@@ -878,13 +1041,63 @@ function CustomerDialog({
                 maxLength={120}
                 minLength={2}
                 name="name"
-                placeholder="Customer name"
+                placeholder={isAgencyBusiness ? "Contact person" : "Customer name"}
                 required
               />
               {fieldErrors?.name && (
                 <span className="field-error">{fieldErrors.name}</span>
               )}
             </div>
+            {isAgencyBusiness && (
+              <>
+                <div className="form-field">
+                  <label htmlFor="customer-company">Company / Brand name</label>
+                  <input
+                    defaultValue={customer?.company_name ?? ""}
+                    id="customer-company"
+                    maxLength={120}
+                    name="companyName"
+                    placeholder="e.g. Acme Studio"
+                  />
+                </div>
+                <div className="service-form-row">
+                  <div className="form-field">
+                    <label htmlFor="customer-status">Account status</label>
+                    <select
+                      defaultValue={customer?.account_status ?? "active"}
+                      id="customer-status"
+                      name="accountStatus"
+                    >
+                      <option value="lead">Lead</option>
+                      <option value="active">Active</option>
+                      <option value="paused">Paused</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="customer-website">Website</label>
+                    <input
+                      defaultValue={customer?.website ?? ""}
+                      id="customer-website"
+                      maxLength={254}
+                      name="website"
+                      placeholder="https://example.com"
+                    />
+                  </div>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="customer-notes">Account notes</label>
+                  <textarea
+                    defaultValue={customer?.notes ?? ""}
+                    id="customer-notes"
+                    maxLength={1000}
+                    name="notes"
+                    placeholder="Brand guidelines, retainer scope, or key stakeholders..."
+                    rows={2}
+                  />
+                </div>
+              </>
+            )}
             <div className="form-field">
               <label htmlFor="customer-email">Email address</label>
               <input

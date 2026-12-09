@@ -22,8 +22,10 @@ export default async function CustomersPage() {
     enabledModules.has("appointments") && !enabledModules.has("orders");
   const isConsultingBusiness =
     enabledModules.has("engagements") && !enabledModules.has("orders");
+  const isAgencyBusiness =
+    enabledModules.has("campaigns") && !enabledModules.has("orders");
 
-  const [customersResult, appointmentsResult, engagementsResult] =
+  const [customersResult, appointmentsResult, engagementsResult, campaignsResult] =
     await Promise.all([
       context.supabase
         .from("customers")
@@ -49,23 +51,35 @@ export default async function CustomersPage() {
             .eq("business_id", context.businessId)
             .order("deadline", { ascending: true })
         : Promise.resolve({ data: [], error: null }),
+      isAgencyBusiness
+        ? context.supabase
+            .from("campaigns")
+            .select(
+              "id, customer_id, campaign_number, name, deadline, status, budget, spent",
+            )
+            .eq("business_id", context.businessId)
+            .order("deadline", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
   return (
     <CustomerManagement
       appointments={appointmentsResult.data ?? []}
+      campaigns={campaignsResult.data ?? []}
       canManage={
         context.membership.role === "owner" ||
         context.membership.role === "admin"
       }
       customers={customersResult.data ?? []}
       engagements={engagementsResult.data ?? []}
+      isAgencyBusiness={isAgencyBusiness}
       isConsultingBusiness={isConsultingBusiness}
       isServiceBusiness={isServiceBusiness}
       loadError={
         customersResult.error?.message ??
         appointmentsResult.error?.message ??
         engagementsResult.error?.message ??
+        campaignsResult.error?.message ??
         null
       }
     />
