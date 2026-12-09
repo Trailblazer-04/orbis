@@ -19,6 +19,13 @@ import type {
   OrderStatus,
   PaymentStatus,
 } from "@/lib/validations/order";
+import type { RestaurantServiceType } from "@/lib/validations/restaurant";
+
+const serviceTypeLabels: Record<RestaurantServiceType, string> = {
+  dine_in: "Dine-In",
+  takeaway: "Takeaway",
+  delivery: "Delivery",
+};
 
 type CustomerOption = {
   id: string;
@@ -195,6 +202,7 @@ export function OrderManagement({
   products,
   canManage,
   loadError,
+  enabledServiceTypes,
 }: {
   orders: Order[];
   items: OrderItem[];
@@ -202,6 +210,7 @@ export function OrderManagement({
   products: ProductOption[];
   canManage: boolean;
   loadError: string | null;
+  enabledServiceTypes?: RestaurantServiceType[];
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [items, setItems] = useState(initialItems);
@@ -590,6 +599,7 @@ export function OrderManagement({
       {dialog?.mode === "create" && (
         <OrderEditor
           customers={customers}
+          enabledServiceTypes={enabledServiceTypes}
           items={[]}
           onClose={() => setDialog(null)}
           onSaved={handleSaved}
@@ -600,6 +610,7 @@ export function OrderManagement({
       {dialog?.mode === "edit" && (
         <OrderEditor
           customers={customers}
+          enabledServiceTypes={enabledServiceTypes}
           items={itemsByOrder.get(dialog.order.id) ?? []}
           onClose={() => setDialog(null)}
           onSaved={handleSaved}
@@ -630,6 +641,7 @@ function OrderEditor({
   items: orderItems,
   customers,
   products,
+  enabledServiceTypes,
   onClose,
   onSaved,
 }: {
@@ -637,6 +649,7 @@ function OrderEditor({
   items: OrderItem[];
   customers: CustomerOption[];
   products: ProductOption[];
+  enabledServiceTypes?: RestaurantServiceType[];
   onClose: () => void;
   onSaved: (order: Order) => void;
 }) {
@@ -654,6 +667,12 @@ function OrderEditor({
     order?.amount_paid.toFixed(2) ?? "0.00",
   );
   const [orderDate, setOrderDate] = useState(order?.order_date ?? localDateValue());
+  const [serviceType, setServiceType] = useState<RestaurantServiceType>(
+    order?.service_type ?? enabledServiceTypes?.[0] ?? "dine_in",
+  );
+  const [deliveryAddress, setDeliveryAddress] = useState(
+    order?.delivery_address ?? "",
+  );
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -763,6 +782,40 @@ function OrderEditor({
             {fieldErrors.orderDate && <small>{fieldErrors.orderDate}</small>}
           </label>
         </div>
+
+        {enabledServiceTypes && enabledServiceTypes.length > 0 && (
+          <div className="order-form-grid">
+            <label className="order-form-field">
+              <span>Service type</span>
+              <select
+                name="serviceType"
+                onChange={(event) =>
+                  setServiceType(event.target.value as RestaurantServiceType)
+                }
+                value={serviceType}
+              >
+                {enabledServiceTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {serviceTypeLabels[type]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {serviceType === "delivery" && (
+              <label className="order-form-field">
+                <span>Delivery address</span>
+                <input
+                  maxLength={300}
+                  name="deliveryAddress"
+                  onChange={(event) => setDeliveryAddress(event.target.value)}
+                  placeholder="Street address, apartment, instructions..."
+                  type="text"
+                  value={deliveryAddress}
+                />
+              </label>
+            )}
+          </div>
+        )}
 
         <div className="order-lines-heading">
           <div>

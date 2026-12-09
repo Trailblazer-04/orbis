@@ -25,6 +25,10 @@ export type DashboardIconName =
   | "procurement"
   | "production-costing"
   | "workforce-machines"
+  | "restaurant-analytics"
+  | "kitchen"
+  | "tables"
+  | "restaurant-services"
   | "team"
   | "settings";
 
@@ -98,6 +102,35 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </>
+  ),
+  "restaurant-analytics": (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M7 16v-4" />
+      <path d="M12 16V8" />
+      <path d="M17 16v-7" />
+    </>
+  ),
+  kitchen: (
+    <>
+      <path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z" />
+    </>
+  ),
+  tables: (
+    <>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M6 12v8" />
+      <path d="M18 12v8" />
+      <path d="M7 4h10" />
+    </>
+  ),
+  "restaurant-services": (
+    <>
+      <path d="M3 12h18" />
+      <path d="M5 12a7 7 0 0 1 14 0" />
+      <path d="M12 5V3" />
+      <path d="M3 16h18" />
     </>
   ),
   settings: (

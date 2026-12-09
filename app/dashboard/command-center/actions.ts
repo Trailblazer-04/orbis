@@ -94,6 +94,10 @@ export async function askBusinessAssistant(
     enabledModuleSet.has("campaigns") || enabledModuleSet.has("campaign-tasks");
   const hasManufacturingModules =
     enabledModuleSet.has("bom") || enabledModuleSet.has("production");
+  const hasRestaurantModules =
+    enabledModuleSet.has("kitchen") ||
+    enabledModuleSet.has("tables") ||
+    enabledModuleSet.has("restaurant-services");
 
   const [
     assistantResult,
@@ -101,6 +105,10 @@ export async function askBusinessAssistant(
     consultingResult,
     agencyResult,
     mfgResult,
+    kitchenResult,
+    tablesResult,
+    reservationsResult,
+    restaurantServiceConfigsResult,
   ] = await Promise.all([
     context.supabase.rpc("get_business_assistant_context", {
       p_business_id: context.businessId,
@@ -124,6 +132,35 @@ export async function askBusinessAssistant(
       ? context.supabase.rpc("get_manufacturing_assistant_context", {
           p_business_id: context.businessId,
         })
+      : Promise.resolve({ data: null, error: null }),
+    hasRestaurantModules && enabledModuleSet.has("kitchen")
+      ? context.supabase
+          .from("kitchen_tickets")
+          .select("status, priority, station, table_or_channel, target_prep_minutes, queued_at")
+          .eq("business_id", context.businessId)
+          .limit(200)
+      : Promise.resolve({ data: null, error: null }),
+    hasRestaurantModules && enabledModuleSet.has("tables")
+      ? context.supabase
+          .from("dining_tables")
+          .select("table_number, section, capacity, status, current_order_id")
+          .eq("business_id", context.businessId)
+      : Promise.resolve({ data: null, error: null }),
+    hasRestaurantModules && enabledModuleSet.has("tables")
+      ? context.supabase
+          .from("table_reservations")
+          .select("guest_name, party_size, reservation_date, start_time, status, is_walk_in")
+          .eq("business_id", context.businessId)
+          .gte("reservation_date", new Date().toISOString().slice(0, 10))
+          .order("reservation_date", { ascending: true })
+          .order("start_time", { ascending: true })
+          .limit(50)
+      : Promise.resolve({ data: null, error: null }),
+    hasRestaurantModules && enabledModuleSet.has("restaurant-services")
+      ? context.supabase
+          .from("restaurant_service_configs")
+          .select("service_type, is_enabled, default_prep_minutes, service_fee")
+          .eq("business_id", context.businessId)
       : Promise.resolve({ data: null, error: null }),
   ]);
 
@@ -156,6 +193,66 @@ export async function askBusinessAssistant(
   }
   if (hasManufacturingModules && mfgResult.data && !mfgResult.error) {
     businessContext.manufacturingOperations = mfgResult.data;
+  }
+  if (hasRestaurantModules) {
+    const nowMs = Date.now();
+    const tickets = kitchenResult.data ?? [];
+    const tables = tablesResult.data ?? [];
+    const reservations = reservationsResult.data ?? [];
+    const serviceConfigs = restaurantServiceConfigsResult.data ?? [];
+
+    const activeTickets = tickets.filter(
+      (t) => t.status === "queued" || t.status === "preparing",
+    );
+    const delayedTickets = activeTickets.filter((t) => {
+      const elapsedMin = Math.round(
+        (nowMs - new Date(t.queued_at).getTime()) / 60_000,
+      );
+      return elapsedMin > t.target_prep_minutes;
+    });
+
+    businessContext.restaurantOperations = {
+      kitchenSummary: enabledModuleSet.has("kitchen")
+        ? {
+            queued: tickets.filter((t) => t.status === "queued").length,
+            preparing: tickets.filter((t) => t.status === "preparing").length,
+            readyToServe: tickets.filter((t) => t.status === "ready").length,
+            served: tickets.filter((t) => t.status === "served").length,
+            delayedActiveCount: delayedTickets.length,
+            rushActiveCount: activeTickets.filter((t) => t.priority === "rush")
+              .length,
+          }
+        : undefined,
+      tableSummary: enabledModuleSet.has("tables")
+        ? {
+            totalTables: tables.length,
+            available: tables.filter((t) => t.status === "available").length,
+            occupied: tables.filter((t) => t.status === "occupied").length,
+            reserved: tables.filter((t) => t.status === "reserved").length,
+            cleaning: tables.filter((t) => t.status === "cleaning").length,
+            totalSeats: tables.reduce((sum, t) => sum + t.capacity, 0),
+          }
+        : undefined,
+      upcomingReservations: enabledModuleSet.has("tables")
+        ? {
+            activeCount: reservations.filter(
+              (r) =>
+                r.status === "pending" ||
+                r.status === "confirmed" ||
+                r.status === "seated",
+            ).length,
+            seatedGuests: reservations
+              .filter((r) => r.status === "seated")
+              .reduce((sum, r) => sum + r.party_size, 0),
+            nextBookings: reservations
+              .filter((r) => r.status === "pending" || r.status === "confirmed")
+              .slice(0, 5),
+          }
+        : undefined,
+      serviceChannels: enabledModuleSet.has("restaurant-services")
+        ? serviceConfigs
+        : undefined,
+    };
   }
 
   return getAssistantAnswer({

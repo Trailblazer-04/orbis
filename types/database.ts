@@ -468,6 +468,201 @@ export type Database = {
         };
         Relationships: [];
       };
+      restaurant_service_configs: {
+        Row: {
+          id: string;
+          business_id: string;
+          service_type: Database["public"]["Enums"]["restaurant_service_type"];
+          is_enabled: boolean;
+          default_prep_minutes: number;
+          service_fee: number;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          service_type: Database["public"]["Enums"]["restaurant_service_type"];
+          is_enabled?: boolean;
+          default_prep_minutes?: number;
+          service_fee?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          service_type?: Database["public"]["Enums"]["restaurant_service_type"];
+          is_enabled?: boolean;
+          default_prep_minutes?: number;
+          service_fee?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      dining_tables: {
+        Row: {
+          id: string;
+          business_id: string;
+          table_number: string;
+          section: string;
+          capacity: number;
+          status: Database["public"]["Enums"]["dining_table_status"];
+          current_order_id: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          table_number: string;
+          section?: string;
+          capacity: number;
+          status?: Database["public"]["Enums"]["dining_table_status"];
+          current_order_id?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          table_number?: string;
+          section?: string;
+          capacity?: number;
+          status?: Database["public"]["Enums"]["dining_table_status"];
+          current_order_id?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      table_reservations: {
+        Row: {
+          id: string;
+          business_id: string;
+          table_id: string | null;
+          customer_id: string | null;
+          guest_name: string;
+          guest_phone: string | null;
+          party_size: number;
+          reservation_date: string;
+          start_time: string;
+          duration_minutes: number;
+          status: Database["public"]["Enums"]["reservation_status"];
+          is_walk_in: boolean;
+          order_id: string | null;
+          notes: string | null;
+          seated_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          table_id?: string | null;
+          customer_id?: string | null;
+          guest_name: string;
+          guest_phone?: string | null;
+          party_size: number;
+          reservation_date: string;
+          start_time: string;
+          duration_minutes?: number;
+          status?: Database["public"]["Enums"]["reservation_status"];
+          is_walk_in?: boolean;
+          order_id?: string | null;
+          notes?: string | null;
+          seated_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          table_id?: string | null;
+          customer_id?: string | null;
+          guest_name?: string;
+          guest_phone?: string | null;
+          party_size?: number;
+          reservation_date?: string;
+          start_time?: string;
+          duration_minutes?: number;
+          status?: Database["public"]["Enums"]["reservation_status"];
+          is_walk_in?: boolean;
+          order_id?: string | null;
+          notes?: string | null;
+          seated_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      kitchen_tickets: {
+        Row: {
+          id: string;
+          business_id: string;
+          order_id: string;
+          status: Database["public"]["Enums"]["kitchen_ticket_status"];
+          priority: Database["public"]["Enums"]["kitchen_ticket_priority"];
+          station: string | null;
+          table_or_channel: string | null;
+          target_prep_minutes: number;
+          assigned_cook: string | null;
+          kitchen_notes: string | null;
+          queued_at: string;
+          prep_started_at: string | null;
+          ready_at: string | null;
+          served_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          order_id: string;
+          status?: Database["public"]["Enums"]["kitchen_ticket_status"];
+          priority?: Database["public"]["Enums"]["kitchen_ticket_priority"];
+          station?: string | null;
+          table_or_channel?: string | null;
+          target_prep_minutes?: number;
+          assigned_cook?: string | null;
+          kitchen_notes?: string | null;
+          queued_at?: string;
+          prep_started_at?: string | null;
+          ready_at?: string | null;
+          served_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          order_id?: string;
+          status?: Database["public"]["Enums"]["kitchen_ticket_status"];
+          priority?: Database["public"]["Enums"]["kitchen_ticket_priority"];
+          station?: string | null;
+          table_or_channel?: string | null;
+          target_prep_minutes?: number;
+          assigned_cook?: string | null;
+          kitchen_notes?: string | null;
+          queued_at?: string;
+          prep_started_at?: string | null;
+          ready_at?: string | null;
+          served_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       machines: {
         Row: {
           id: string;
@@ -1638,6 +1833,9 @@ export type Database = {
           amount_paid: number;
           status: Database["public"]["Enums"]["order_status"];
           payment_status: Database["public"]["Enums"]["payment_status"];
+          service_type: Database["public"]["Enums"]["restaurant_service_type"] | null;
+          delivery_address: string | null;
+          service_fee: number;
           order_date: string;
           created_at: string;
           updated_at: string;
@@ -1656,6 +1854,9 @@ export type Database = {
           amount_paid?: number;
           status?: Database["public"]["Enums"]["order_status"];
           payment_status?: Database["public"]["Enums"]["payment_status"];
+          service_type?: Database["public"]["Enums"]["restaurant_service_type"] | null;
+          delivery_address?: string | null;
+          service_fee?: number;
           order_date?: string;
           created_at?: string;
           updated_at?: string;
@@ -1674,6 +1875,9 @@ export type Database = {
           amount_paid?: number;
           status?: Database["public"]["Enums"]["order_status"];
           payment_status?: Database["public"]["Enums"]["payment_status"];
+          service_type?: Database["public"]["Enums"]["restaurant_service_type"] | null;
+          delivery_address?: string | null;
+          service_fee?: number;
           order_date?: string;
           created_at?: string;
           updated_at?: string;
@@ -2083,6 +2287,22 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      transition_table_reservation: {
+        Args: {
+          p_business_id: string;
+          p_reservation_id: string;
+          p_next_status: Database["public"]["Enums"]["reservation_status"];
+        };
+        Returns: Database["public"]["Tables"]["table_reservations"]["Row"];
+      };
+      transition_kitchen_ticket: {
+        Args: {
+          p_business_id: string;
+          p_ticket_id: string;
+          p_next_status: Database["public"]["Enums"]["kitchen_ticket_status"];
+        };
+        Returns: Database["public"]["Tables"]["kitchen_tickets"]["Row"];
+      };
       assign_production_resources: {
         Args: {
           p_business_id: string;
@@ -2584,6 +2804,11 @@ export type Database = {
       };
     };
     Enums: {
+      restaurant_service_type: "dine_in" | "takeaway" | "delivery";
+      dining_table_status: "available" | "occupied" | "reserved" | "cleaning";
+      reservation_status: "pending" | "confirmed" | "seated" | "completed" | "cancelled" | "no_show";
+      kitchen_ticket_status: "queued" | "preparing" | "ready" | "served" | "cancelled";
+      kitchen_ticket_priority: "normal" | "high" | "rush";
       machine_status: "available" | "in_use" | "maintenance" | "offline";
       production_cost_type: "labor" | "machine" | "overhead" | "other";
       purchase_order_status: "draft" | "ordered" | "received" | "cancelled";

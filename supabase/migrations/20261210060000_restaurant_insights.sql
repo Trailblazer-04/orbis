@@ -462,10 +462,10 @@ begin
   -- 6. Inactive Repeat Diners (ordered before, none in last 45 days)
   select
     count(*)::integer,
-    coalesce(string_agg(full_name, ', ' order by total_spending desc), '')
+    coalesce(string_agg(name, ', ' order by total_spending desc), '')
   into v_inactive_diners, v_inactive_names
   from (
-    select c.full_name, c.total_spending
+    select c.name, c.total_spending
     from public.customers as c
     where c.business_id = p_business_id
       and c.total_orders >= 1

@@ -9,6 +9,7 @@ import {
   orderStatusSchema,
   type OrderActionResult,
 } from "@/lib/validations/order";
+import { restaurantServiceTypeSchema } from "@/lib/validations/restaurant";
 
 const amountSchema = z
   .string()
@@ -48,6 +49,7 @@ async function getOrderManager() {
   return {
     supabase: context.supabase,
     businessId: context.businessId,
+    enabledModuleKeys: context.enabledModuleKeys,
   } as const;
 }
 
@@ -129,6 +131,10 @@ function revalidateOrderData() {
   revalidatePath("/dashboard/products");
   revalidatePath("/dashboard/customers");
   revalidatePath("/dashboard/inventory");
+  revalidatePath("/dashboard/kitchen");
+  revalidatePath("/dashboard/tables");
+  revalidatePath("/dashboard/restaurant-services");
+  revalidatePath("/dashboard/restaurant-analytics");
 }
 
 export async function saveOrder(
@@ -184,8 +190,35 @@ export async function saveOrder(
     };
   }
 
+  let savedOrder = data;
+  if (manager.enabledModuleKeys.includes("restaurant-services")) {
+    const rawServiceType = formData.get("serviceType");
+    const parsedServiceType = restaurantServiceTypeSchema.safeParse(rawServiceType);
+    const serviceType = parsedServiceType.success
+      ? parsedServiceType.data
+      : data.service_type ?? "dine_in";
+    const rawAddress = String(formData.get("deliveryAddress") ?? "").trim();
+    const deliveryAddress =
+      serviceType === "delivery" && rawAddress ? rawAddress.slice(0, 300) : null;
+
+    const { data: updatedOrder } = await manager.supabase
+      .from("orders")
+      .update({
+        service_type: serviceType,
+        delivery_address: deliveryAddress,
+      })
+      .eq("id", data.id)
+      .eq("business_id", manager.businessId)
+      .select("*")
+      .single();
+
+    if (updatedOrder) {
+      savedOrder = updatedOrder;
+    }
+  }
+
   revalidateOrderData();
-  return { success: true, order: data };
+  return { success: true, order: savedOrder };
 }
 
 export async function changeOrderStatus(

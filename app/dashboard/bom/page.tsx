@@ -29,7 +29,7 @@ export default async function BomPage() {
       .eq("business_id", context.businessId),
     context.supabase
       .from("products")
-      .select("id, name, sku, item_type, available_stock, low_stock_threshold")
+      .select("id, name, sku, item_type, available_stock, low_stock_threshold, cost_price, selling_price")
       .eq("business_id", context.businessId)
       .order("name", { ascending: true }),
   ]);

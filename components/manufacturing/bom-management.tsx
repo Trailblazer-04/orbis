@@ -13,6 +13,8 @@ type ProductOption = {
   item_type: "finished_good" | "raw_material" | "component";
   available_stock: number;
   low_stock_threshold: number;
+  cost_price?: number;
+  selling_price?: number;
 };
 
 type BomDialog =
@@ -173,6 +175,7 @@ export function BomManagement({
                 <tr>
                   <th>Finished Product</th>
                   <th>Required Materials (per 1 unit)</th>
+                  <th>Recipe / Unit Cost</th>
                   <th>Max Buildable</th>
                   {canManage && <th className="team-actions-col">Actions</th>}
                 </tr>
@@ -218,6 +221,31 @@ export function BomManagement({
                             );
                           })}
                         </div>
+                      </td>
+                      <td>
+                        {(() => {
+                          const recipeCost = items.reduce((sum, item) => {
+                            const mat = productById.get(item.material_id);
+                            return (
+                              sum +
+                              item.quantity_per_unit * (mat?.cost_price ?? 0)
+                            );
+                          }, 0);
+                          const sell = product?.selling_price ?? 0;
+                          const marginPct =
+                            sell > 0 ? ((sell - recipeCost) / sell) * 100 : null;
+                          return (
+                            <div className="service-name-cell">
+                              <strong>${recipeCost.toFixed(2)}</strong>
+                              {marginPct !== null ? (
+                                <small>
+                                  {marginPct.toFixed(1)}% margin (price $
+                                  {sell.toFixed(2)})
+                                </small>
+                              ) : null}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="team-date-cell">
                         <strong>{maxBuildable} units</strong>
