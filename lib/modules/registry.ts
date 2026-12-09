@@ -70,7 +70,7 @@ export const moduleRegistry = [
     description: "Review business trends and approve suggested actions.",
     icon: "insights",
     route: "/dashboard/insights",
-    availabilityRequirements: ["customers", "products", "inventory", "orders"],
+    availabilityRequirements: ["customers"],
     core: false,
   },
   {
@@ -105,10 +105,25 @@ export function isModuleAvailable(
   module: ModuleDefinition,
   enabledModuleKeys: ReadonlySet<string>,
 ) {
-  return (
-    enabledModuleKeys.has(module.key) &&
-    module.availabilityRequirements.every((requiredModule) =>
+  if (
+    !enabledModuleKeys.has(module.key) ||
+    !module.availabilityRequirements.every((requiredModule) =>
       enabledModuleKeys.has(requiredModule),
     )
-  );
+  ) {
+    return false;
+  }
+
+  if (module.key === "insights") {
+    const hasRetail =
+      enabledModuleKeys.has("products") &&
+      enabledModuleKeys.has("inventory") &&
+      enabledModuleKeys.has("orders");
+    const hasServices =
+      enabledModuleKeys.has("services") &&
+      enabledModuleKeys.has("appointments");
+    return hasRetail || hasServices;
+  }
+
+  return true;
 }

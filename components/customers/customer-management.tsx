@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createCustomer,
@@ -7,10 +8,23 @@ import {
   updateCustomer,
 } from "@/app/dashboard/customers/actions";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
+import type { AppointmentStatus } from "@/lib/validations/appointment";
 import type {
   Customer,
   CustomerActionResult,
 } from "@/lib/validations/customer";
+
+export type CustomerAppointmentSummary = {
+  id: string;
+  customer_id: string;
+  appointment_number: string;
+  service_name: string;
+  scheduled_date: string;
+  start_time: string;
+  status: AppointmentStatus;
+  price: number;
+  amount_paid: number;
+};
 
 type CustomerFilter = "all" | "with-email" | "without-email" | "with-phone";
 type CustomerDialog =
@@ -47,12 +61,34 @@ function getCustomerErrorMessage(error: unknown) {
     : "Something went wrong. Please try again.";
 }
 
+const statusLabels: Record<AppointmentStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
+};
+
+function formatTime(value: string) {
+  const [hoursText, minutesText] = value.split(":");
+  const hours = Number(hoursText);
+  const minutes = Number(minutesText);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return value;
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 === 0 ? 12 : hours % 12;
+  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
 export function CustomerManagement({
   customers: initialCustomers,
+  appointments = [],
+  isServiceBusiness = false,
   canManage,
   loadError,
 }: {
   customers: Customer[];
+  appointments?: CustomerAppointmentSummary[];
+  isServiceBusiness?: boolean;
   canManage: boolean;
   loadError: string | null;
 }) {
@@ -61,6 +97,16 @@ export function CustomerManagement({
   const [filter, setFilter] = useState<CustomerFilter>("all");
   const [dialog, setDialog] = useState<CustomerDialog>(null);
   const [pageError, setPageError] = useState("");
+
+  const appointmentsByCustomer = useMemo(() => {
+    const map = new Map<string, CustomerAppointmentSummary[]>();
+    for (const appointment of appointments) {
+      const list = map.get(appointment.customer_id) ?? [];
+      list.push(appointment);
+      map.set(appointment.customer_id, list);
+    }
+    return map;
+  }, [appointments]);
 
   useEffect(() => {
     setCustomers(initialCustomers);
@@ -249,8 +295,12 @@ export function CustomerManagement({
                   <th scope="col">Name</th>
                   <th scope="col">Email</th>
                   <th scope="col">Phone</th>
-                  <th scope="col">Total orders</th>
-                  <th scope="col">Total spending</th>
+                  <th scope="col">
+                    {isServiceBusiness ? "Total appointments" : "Total orders"}
+                  </th>
+                  <th scope="col">
+                    {isServiceBusiness ? "Total spent" : "Total spending"}
+                  </th>
                   <th scope="col">Date added</th>
                   <th scope="col">
                     <span className="visually-hidden">Actions</span>
@@ -258,7 +308,18 @@ export function CustomerManagement({
                 </tr>
               </thead>
               <tbody>
-                {filteredCustomers.map((customer) => (
+                {filteredCustomers.map((customer) => {
+                  const customerAppointments =
+                    appointmentsByCustomer.get(customer.id) ?? [];
+                  const serviceSpent = customerAppointments
+                    .filter(
+                      (item) =>
+                        item.status !== "cancelled" &&
+                        item.status !== "no_show",
+                    )
+                    .reduce((sum, item) => sum + Number(item.amount_paid), 0);
+
+                  return (
                   <tr key={customer.id}>
                     <td>
                       <div className="customer-identity">
@@ -276,9 +337,17 @@ export function CustomerManagement({
                       )}
                     </td>
                     <td>{customer.phone || <span className="muted-value">—</span>}</td>
-                    <td>{customer.total_orders}</td>
+                    <td>
+                      {isServiceBusiness
+                        ? customerAppointments.length
+                        : customer.total_orders}
+                    </td>
                     <td className="customer-spending">
-                      {currencyFormatter.format(customer.total_spending)}
+                      {currencyFormatter.format(
+                        isServiceBusiness
+                          ? serviceSpent
+                          : customer.total_spending,
+                      )}
                     </td>
                     <td>
                       {dateFormatter.format(new Date(customer.created_at))}
@@ -318,7 +387,8 @@ export function CustomerManagement({
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -327,8 +397,14 @@ export function CustomerManagement({
 
       {dialog && (
         <CustomerDialog
+          appointments={
+            "customer" in dialog
+              ? appointmentsByCustomer.get(dialog.customer.id) ?? []
+              : []
+          }
           canManage={canManage}
           dialog={dialog}
+          isServiceBusiness={isServiceBusiness}
           onClose={() => {
             setDialog(null);
             setPageError("");
@@ -344,6 +420,8 @@ export function CustomerManagement({
 
 function CustomerDialog({
   dialog,
+  appointments,
+  isServiceBusiness,
   canManage,
   onClose,
   onSaved,
@@ -351,6 +429,8 @@ function CustomerDialog({
   onEdit,
 }: {
   dialog: Exclude<CustomerDialog, null>;
+  appointments: CustomerAppointmentSummary[];
+  isServiceBusiness: boolean;
   canManage: boolean;
   onClose: () => void;
   onSaved: (customer: Customer) => void;
@@ -512,15 +592,112 @@ function CustomerDialog({
                 <dt>Phone</dt>
                 <dd>{customer.phone || "Not provided"}</dd>
               </div>
-              <div>
-                <dt>Total orders</dt>
-                <dd>{customer.total_orders}</dd>
-              </div>
-              <div>
-                <dt>Total spending</dt>
-                <dd>{currencyFormatter.format(customer.total_spending)}</dd>
-              </div>
+              {isServiceBusiness ? (
+                <>
+                  <div>
+                    <dt>Total appointments</dt>
+                    <dd>{appointments.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Completed</dt>
+                    <dd>
+                      {
+                        appointments.filter(
+                          (item) => item.status === "completed",
+                        ).length
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Cancelled &amp; missed</dt>
+                    <dd>
+                      {
+                        appointments.filter(
+                          (item) =>
+                            item.status === "cancelled" ||
+                            item.status === "no_show",
+                        ).length
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Total amount spent</dt>
+                    <dd>
+                      {currencyFormatter.format(
+                        appointments
+                          .filter(
+                            (item) =>
+                              item.status !== "cancelled" &&
+                              item.status !== "no_show",
+                          )
+                          .reduce(
+                            (sum, item) => sum + Number(item.amount_paid),
+                            0,
+                          ),
+                      )}
+                    </dd>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <dt>Total orders</dt>
+                    <dd>{customer.total_orders}</dd>
+                  </div>
+                  <div>
+                    <dt>Total spending</dt>
+                    <dd>{currencyFormatter.format(customer.total_spending)}</dd>
+                  </div>
+                </>
+              )}
             </dl>
+            {isServiceBusiness && (
+              <div className="customer-appointments-section">
+                <div className="settings-modules-header">
+                  <h3>Recent &amp; upcoming appointments</h3>
+                  <Link
+                    className="settings-inline-link"
+                    href="/dashboard/appointments"
+                  >
+                    Open schedule
+                  </Link>
+                </div>
+                {appointments.length === 0 ? (
+                  <p className="settings-muted-note">
+                    No appointments recorded for this customer yet.
+                  </p>
+                ) : (
+                  <ul className="customer-appointment-list">
+                    {appointments.slice(0, 6).map((item) => (
+                      <li className="customer-appointment-item" key={item.id}>
+                        <div>
+                          <strong>
+                            {item.service_name} · {item.appointment_number}
+                          </strong>
+                          <small>
+                            {dateFormatter.format(
+                              new Date(`${item.scheduled_date.slice(0, 10)}T12:00:00Z`),
+                            )}{" "}
+                            at {formatTime(item.start_time)}
+                          </small>
+                        </div>
+                        <div className="customer-appointment-meta">
+                          <span
+                            className={`appointment-status-pill status-${item.status}`}
+                          >
+                            {statusLabels[item.status]}
+                          </span>
+                          <small>
+                            {currencyFormatter.format(Number(item.amount_paid))}{" "}
+                            / {currencyFormatter.format(Number(item.price))}
+                          </small>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             <div className="customer-dialog-actions">
               <button
                 className="customer-secondary-button"

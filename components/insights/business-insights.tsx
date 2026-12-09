@@ -31,7 +31,7 @@ const priorityLabels: Record<BusinessInsight["priority"], string> = {
 };
 
 const actionLinks: Record<
-  BusinessInsightAction["action_type"],
+  string,
   { href: string; label: string }
 > = {
   receive_stock: { href: "/dashboard/inventory", label: "View inventory" },
@@ -39,6 +39,12 @@ const actionLinks: Record<
   review_orders: { href: "/dashboard/orders", label: "Review orders" },
   review_products: { href: "/dashboard/products", label: "Review products" },
   review_customers: { href: "/dashboard/customers", label: "Review customers" },
+  review_appointments: {
+    href: "/dashboard/appointments",
+    label: "Review appointments",
+  },
+  review_services: { href: "/dashboard/services", label: "Review services" },
+  review_team: { href: "/dashboard/team", label: "Review team" },
 };
 
 function formatDate(value: string) {
@@ -70,7 +76,10 @@ function InsightCard({
   ) => Promise<void>;
   pending: boolean;
 }) {
-  const actionLink = actionLinks[insight.action_type];
+  const actionLink = actionLinks[insight.action_type] ?? {
+    href: "/dashboard",
+    label: "Open dashboard",
+  };
   const isPending = action?.status === "pending";
 
   return (
