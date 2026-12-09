@@ -7353,3 +7353,142 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+.calendar-shell {
+  padding: 16px 18px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.calendar-month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calendar-cell {
+  min-height: 108px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calendar-cell.is-empty {
+  background: #fafbfa;
+  border-style: dashed;
+}
+
+.calendar-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.calendar-add-day {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f5f7f4;
+  color: var(--green-dark);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendar-cell-posts {
+  display: grid;
+  gap: 4px;
+}
+
+.calendar-post-pill {
+  text-align: left;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: #edf5ef;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  gap: 1px;
+}
+
+.calendar-post-pill strong {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calendar-post-pill small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.calendar-post-pill.status-planned {
+  background: #f3f5f3;
+}
+
+.calendar-post-pill.status-in_progress {
+  background: #eef4fb;
+}
+
+.calendar-post-pill.status-ready_for_review {
+  background: #fef6e7;
+}
+
+.calendar-post-pill.status-approved,
+.calendar-post-pill.status-scheduled,
+.calendar-post-pill.status-published {
+  background: #edf5ef;
+}
+
+.calendar-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f3f5f3;
+  color: #4b5950;
+}
+
+.analytics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .calendar-weekdays,
+  .calendar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

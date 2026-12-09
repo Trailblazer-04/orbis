@@ -17,6 +17,8 @@ export type DashboardIconName =
   | "campaigns"
   | "campaign-tasks"
   | "deliverables"
+  | "content-calendar"
+  | "campaign-analytics"
   | "team"
   | "settings";
 
@@ -133,6 +135,17 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
       <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
       <circle cx="8.5" cy="9.5" r="1.5" />
       <path d="m4.5 17 4.5-4.5 3.5 3.5 2.5-2.5 4.5 3.5" />
+    </>
+  ),
+  "content-calendar": (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M8 3.5v3M16 3.5v3M3.5 9.5h17M8 13.5h3M13 13.5h3M8 17h3" />
+    </>
+  ),
+  "campaign-analytics": (
+    <>
+      <path d="M4 19.5h16M7 16v-5M12 16V8M17 16v-8" />
     </>
   ),
 };

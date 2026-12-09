@@ -274,3 +274,106 @@ export const clientReviewDecisionSchema = z
       path: ["comment"],
     },
   );
+
+
+export type ContentPost = Database["public"]["Tables"]["content_posts"]["Row"];
+export type ContentStatus = Database["public"]["Enums"]["content_status"];
+export type CampaignChannelMetric =
+  Database["public"]["Tables"]["campaign_channel_metrics"]["Row"];
+
+export const contentPostIdSchema = z.string().uuid("Invalid content post.");
+export const campaignMetricIdSchema = z.string().uuid("Invalid metric entry.");
+
+export const contentStatusSchema = z.enum([
+  "planned",
+  "in_progress",
+  "ready_for_review",
+  "approved",
+  "scheduled",
+  "published",
+]);
+
+export const contentPostSchema = z.object({
+  customerId: z.string().uuid("Choose an agency client."),
+  campaignId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid campaign.").nullable()),
+  deliverableId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid deliverable.").nullable()),
+  taskId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid task.").nullable()),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Post title must be at least 2 characters.")
+    .max(160, "Post title must be 160 characters or fewer."),
+  caption: z
+    .string()
+    .trim()
+    .max(2000, "Caption must be 2000 characters or fewer.")
+    .transform((value) => value || null),
+  channel: z
+    .string()
+    .trim()
+    .min(1, "Choose a marketing channel.")
+    .max(60, "Channel must be 60 characters or fewer."),
+  publishDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid publish date."),
+  publishTime: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(
+      z
+        .string()
+        .regex(/^\d{2}:\d{2}(?::\d{2})?$/, "Choose a valid publish time.")
+        .nullable(),
+    ),
+  assignedTo: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid team member.").nullable()),
+  status: contentStatusSchema,
+});
+
+const nonNegIntSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{1,12}$/, "Enter a valid whole number.")
+  .transform(Number);
+
+export const campaignMetricSchema = z.object({
+  campaignId: z.string().uuid("Choose a campaign."),
+  channel: z
+    .string()
+    .trim()
+    .min(1, "Choose a marketing channel.")
+    .max(60, "Channel must be 60 characters or fewer."),
+  metricDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
+  impressions: nonNegIntSchema,
+  reach: nonNegIntSchema,
+  engagement: nonNegIntSchema,
+  clicks: nonNegIntSchema,
+  conversions: nonNegIntSchema,
+  spend: moneySchema,
+  attributedRevenue: moneySchema,
+  notes: z
+    .string()
+    .trim()
+    .max(500, "Notes must be 500 characters or fewer.")
+    .transform((value) => value || null),
+});

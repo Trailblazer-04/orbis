@@ -165,6 +165,120 @@ export type Database = {
           },
         ];
       };
+      campaign_channel_metrics: {
+        Row: {
+          id: string;
+          business_id: string;
+          campaign_id: string;
+          channel: string;
+          metric_date: string;
+          impressions: number;
+          reach: number;
+          engagement: number;
+          clicks: number;
+          conversions: number;
+          spend: number;
+          attributed_revenue: number;
+          source: "manual" | "synced";
+          notes: string | null;
+          recorded_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          campaign_id: string;
+          channel: string;
+          metric_date?: string;
+          impressions?: number;
+          reach?: number;
+          engagement?: number;
+          clicks?: number;
+          conversions?: number;
+          spend?: number;
+          attributed_revenue?: number;
+          source?: "manual" | "synced";
+          notes?: string | null;
+          recorded_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          campaign_id?: string;
+          channel?: string;
+          metric_date?: string;
+          impressions?: number;
+          reach?: number;
+          engagement?: number;
+          clicks?: number;
+          conversions?: number;
+          spend?: number;
+          attributed_revenue?: number;
+          source?: "manual" | "synced";
+          notes?: string | null;
+          recorded_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      content_posts: {
+        Row: {
+          id: string;
+          business_id: string;
+          customer_id: string;
+          campaign_id: string | null;
+          deliverable_id: string | null;
+          task_id: string | null;
+          title: string;
+          caption: string | null;
+          channel: string;
+          publish_date: string;
+          publish_time: string | null;
+          assigned_to: string | null;
+          status: Database["public"]["Enums"]["content_status"];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          customer_id: string;
+          campaign_id?: string | null;
+          deliverable_id?: string | null;
+          task_id?: string | null;
+          title: string;
+          caption?: string | null;
+          channel: string;
+          publish_date: string;
+          publish_time?: string | null;
+          assigned_to?: string | null;
+          status?: Database["public"]["Enums"]["content_status"];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          customer_id?: string;
+          campaign_id?: string | null;
+          deliverable_id?: string | null;
+          task_id?: string | null;
+          title?: string;
+          caption?: string | null;
+          channel?: string;
+          publish_date?: string;
+          publish_time?: string | null;
+          assigned_to?: string | null;
+          status?: Database["public"]["Enums"]["content_status"];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       deliverable_reviews: {
         Row: {
           id: string;
@@ -1623,6 +1737,50 @@ export type Database = {
         };
         Returns: boolean;
       };
+      save_content_post: {
+        Args: {
+          p_business_id: string;
+          p_post_id: string | null;
+          p_customer_id: string;
+          p_campaign_id: string | null;
+          p_deliverable_id: string | null;
+          p_task_id: string | null;
+          p_title: string;
+          p_caption: string | null;
+          p_channel: string;
+          p_publish_date: string;
+          p_publish_time: string | null;
+          p_assigned_to: string | null;
+          p_status: Database["public"]["Enums"]["content_status"];
+        };
+        Returns: Database["public"]["Tables"]["content_posts"]["Row"];
+      };
+      update_content_post_status: {
+        Args: {
+          p_business_id: string;
+          p_post_id: string;
+          p_status: Database["public"]["Enums"]["content_status"];
+        };
+        Returns: Database["public"]["Tables"]["content_posts"]["Row"];
+      };
+      save_campaign_metric: {
+        Args: {
+          p_business_id: string;
+          p_metric_id: string | null;
+          p_campaign_id: string;
+          p_channel: string;
+          p_metric_date: string;
+          p_impressions: number;
+          p_reach: number;
+          p_engagement: number;
+          p_clicks: number;
+          p_conversions: number;
+          p_spend: number;
+          p_attributed_revenue: number;
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["campaign_channel_metrics"]["Row"];
+      };
       save_deliverable: {
         Args: {
           p_business_id: string;
@@ -1905,6 +2063,13 @@ export type Database = {
         | "paused"
         | "completed"
         | "cancelled";
+      content_status:
+        | "planned"
+        | "in_progress"
+        | "ready_for_review"
+        | "approved"
+        | "scheduled"
+        | "published";
       deliverable_status:
         | "draft"
         | "in_progress"
