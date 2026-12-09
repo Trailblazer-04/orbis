@@ -58,6 +58,30 @@ const actionLinks: Record<
     href: "/dashboard/campaign-tasks",
     label: "Review campaign tasks",
   },
+  review_production: {
+    href: "/dashboard/production",
+    label: "Review production orders",
+  },
+  review_quality_control: {
+    href: "/dashboard/quality-control",
+    label: "Review quality control",
+  },
+  review_procurement: {
+    href: "/dashboard/procurement",
+    label: "Review procurement",
+  },
+  review_production_costing: {
+    href: "/dashboard/production-costing",
+    label: "Review production costing",
+  },
+  review_workforce_machines: {
+    href: "/dashboard/workforce-machines",
+    label: "Review workforce & machines",
+  },
+  review_bom: {
+    href: "/dashboard/bom",
+    label: "Review bill of materials",
+  },
 };
 
 function formatDate(value: string) {

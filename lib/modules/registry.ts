@@ -205,7 +205,7 @@ export const moduleRegistry = [
     description: "Review business trends and approve suggested actions.",
     icon: "insights",
     route: "/dashboard/insights",
-    availabilityRequirements: ["customers"],
+    availabilityRequirements: [],
     core: false,
   },
   {
