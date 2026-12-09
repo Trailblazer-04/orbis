@@ -21,7 +21,7 @@ const amountSchema = z
   );
 
 async function getOrderManager() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("orders");
   if (context.status === "unauthenticated") {
     return {
       error: "Your session has expired. Sign in again to manage orders.",
@@ -32,6 +32,9 @@ async function getOrderManager() {
   }
   if (context.status === "error") {
     return { error: context.error.message } as const;
+  }
+  if (context.status === "module-disabled") {
+    return { error: "Orders is not enabled for this workspace." } as const;
   }
   if (
     context.membership.role !== "owner" &&

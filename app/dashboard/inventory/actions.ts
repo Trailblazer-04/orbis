@@ -8,7 +8,7 @@ import {
 } from "@/lib/validations/inventory";
 
 async function getInventoryManager() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("inventory");
   if (context.status === "unauthenticated") {
     return {
       error: "Your session has expired. Sign in again to manage inventory.",
@@ -19,6 +19,9 @@ async function getInventoryManager() {
   }
   if (context.status === "error") {
     return { error: context.error.message } as const;
+  }
+  if (context.status === "module-disabled") {
+    return { error: "Inventory is not enabled for this workspace." } as const;
   }
   if (
     context.membership.role !== "owner" &&

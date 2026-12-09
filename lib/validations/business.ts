@@ -1,21 +1,17 @@
 import { z } from "zod";
 
-export const businessTypes = [
-  "retail",
-  "restaurant",
-  "services",
-  "other",
-] as const;
-
 export const businessOnboardingSchema = z.object({
   name: z
     .string()
     .trim()
     .min(2, "Business name must be at least 2 characters.")
     .max(120, "Business name must be 120 characters or fewer."),
-  businessType: z.enum(businessTypes, {
-    error: "Choose a business type.",
-  }),
+  industryKey: z
+    .string()
+    .trim()
+    .min(1, "Choose an industry.")
+    .max(64, "Choose a valid industry.")
+    .regex(/^[a-z][a-z0-9_]*$/, "Choose a valid industry."),
   description: z
     .string()
     .trim()
@@ -25,7 +21,7 @@ export const businessOnboardingSchema = z.object({
 
 export type BusinessOnboardingField =
   | "name"
-  | "businessType"
+  | "industryKey"
   | "description";
 
 export type BusinessOnboardingResult = {

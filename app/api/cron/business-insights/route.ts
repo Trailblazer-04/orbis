@@ -57,15 +57,16 @@ export async function POST(request: Request) {
   let offset = 0;
 
   while (true) {
-    const { data: businesses, error: businessesError } = await supabase
-      .from("businesses")
-      .select("id")
-      .order("id", { ascending: true })
+    const { data: businessModules, error: modulesError } = await supabase
+      .from("business_modules")
+      .select("business_id")
+      .eq("module_key", "insights")
+      .order("business_id", { ascending: true })
       .range(offset, offset + pageSize - 1);
 
-    if (businessesError) {
-      console.error("[Orbis Insights Cron] Business lookup failed.", {
-        code: businessesError.code,
+    if (modulesError) {
+      console.error("[Orbis Insights Cron] Module lookup failed.", {
+        code: modulesError.code,
       });
       return NextResponse.json(
         { error: "Business analysis could not be started." },
@@ -73,19 +74,20 @@ export async function POST(request: Request) {
       );
     }
 
-    for (const business of businesses) {
+    for (const businessModule of businessModules) {
+      const businessId = businessModule.business_id;
       try {
         const { data: existingReport, error: existingReportError } =
           await supabase
             .from("business_insight_reports")
             .select("id")
-            .eq("business_id", business.id)
+            .eq("business_id", businessId)
             .eq("scheduled_for", scheduledFor)
             .maybeSingle();
 
         if (existingReportError) {
           console.error("[Orbis Insights Cron] Daily report lookup failed.", {
-            businessId: business.id,
+            businessId,
             code: existingReportError.code,
           });
           failed += 1;
@@ -99,7 +101,7 @@ export async function POST(request: Request) {
         const { data, error } = await supabase.rpc(
           "generate_business_insight_report",
           {
-            p_business_id: business.id,
+            p_business_id: businessId,
             p_scheduled_for: scheduledFor,
           },
         );
@@ -110,7 +112,7 @@ export async function POST(request: Request) {
         }
         if (error) {
           console.error("[Orbis Insights Cron] Report generation failed.", {
-            businessId: business.id,
+            businessId,
             code: error.code,
           });
           failed += 1;
@@ -120,7 +122,7 @@ export async function POST(request: Request) {
         const parsedReport = generatedReportSchema.safeParse(data);
         if (!parsedReport.success) {
           console.error("[Orbis Insights Cron] Generated report was invalid.", {
-            businessId: business.id,
+            businessId,
           });
           failed += 1;
           continue;
@@ -128,20 +130,20 @@ export async function POST(request: Request) {
 
         await prioritizeInsightReport(
           supabase,
-          business.id,
+          businessId,
           parsedReport.data,
         );
         generated += 1;
       } catch (error) {
         console.error("[Orbis Insights Cron] Business analysis failed.", {
-          businessId: business.id,
+          businessId,
           name: error instanceof Error ? error.name : "UnknownError",
         });
         failed += 1;
       }
     }
 
-    if (businesses.length < pageSize) break;
+    if (businessModules.length < pageSize) break;
     offset += pageSize;
   }
 

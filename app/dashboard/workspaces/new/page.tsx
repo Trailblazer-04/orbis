@@ -1,7 +1,19 @@
 import Link from "next/link";
 import { BusinessForm } from "@/components/onboarding/business-form";
+import { createClient } from "@/lib/supabase/server";
 
-export default function NewBusinessPage() {
+export default async function NewBusinessPage() {
+  const supabase = await createClient();
+  const { data: industryTemplates, error } = await supabase
+    .from("industry_templates")
+    .select("industry_key, name, description")
+    .eq("is_active", true)
+    .order("name");
+
+  if (error) {
+    throw error;
+  }
+
   return (
     <section className="onboarding-content workspace-create-content">
       <Link className="workspace-create-back" href="/dashboard">
@@ -13,7 +25,10 @@ export default function NewBusinessPage() {
         Set up a separate workspace for another business you manage.
       </p>
       <div className="onboarding-card">
-        <BusinessForm submitLabel="Create business" />
+        <BusinessForm
+          industryTemplates={industryTemplates ?? []}
+          submitLabel="Create business"
+        />
       </div>
     </section>
   );

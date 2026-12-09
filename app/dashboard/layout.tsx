@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
+import { isModuleAvailable, moduleRegistry } from "@/lib/modules/registry";
 
 export default async function DashboardLayout({
   children,
@@ -45,6 +46,10 @@ export default async function DashboardLayout({
       ? [{ id: membership.business_id, name }]
       : [];
   });
+  const enabledModuleSet = new Set(context.enabledModuleKeys);
+  const modules = moduleRegistry.filter((module) =>
+    isModuleAvailable(module, enabledModuleSet),
+  );
 
   const fullName = context.user.user_metadata.full_name;
   const userName =
@@ -56,6 +61,11 @@ export default async function DashboardLayout({
     <DashboardShell
       activeBusinessId={context.businessId}
       businessName={activeBusinessName}
+      canManageModules={
+        context.membership.role === "owner" ||
+        context.membership.role === "admin"
+      }
+      modules={modules}
       userName={userName}
       workspaces={workspaces}
     >

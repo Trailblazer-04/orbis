@@ -7,12 +7,15 @@ import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-over
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 export default async function DashboardPage() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("overview");
   if (context.status === "unauthenticated") {
     redirect("/login");
   }
   if (context.status === "no-business") {
     redirect("/onboarding");
+  }
+  if (context.status === "module-disabled") {
+    redirect("/dashboard");
   }
   if (context.status === "error") {
     console.error("[Overview] Business membership lookup failed.", {
@@ -22,33 +25,40 @@ export default async function DashboardPage() {
   }
 
   const { supabase, businessId } = context;
+  const enabledModules = new Set(context.enabledModuleKeys);
   const [metricsResult, ordersResult, customersResult, movementsResult] =
     await Promise.all([
       supabase.rpc("get_business_dashboard_overview", {
         p_business_id: businessId,
       }),
-      supabase
+      enabledModules.has("orders")
+        ? supabase
         .from("orders")
         .select(
           "id, order_number, customer_name, order_date, created_at, status, payment_status, total_amount",
         )
         .eq("business_id", businessId)
         .order("created_at", { ascending: false })
-        .limit(5),
-      supabase
+        .limit(5)
+        : Promise.resolve({ data: [], error: null }),
+      enabledModules.has("customers")
+        ? supabase
         .from("customers")
         .select("id, name, email, created_at, total_orders")
         .eq("business_id", businessId)
         .order("created_at", { ascending: false })
-        .limit(5),
-      supabase
+        .limit(5)
+        : Promise.resolve({ data: [], error: null }),
+      enabledModules.has("inventory")
+        ? supabase
         .from("inventory_movements")
         .select(
           "id, product_name, movement_type, change_quantity, created_at, reason",
         )
         .eq("business_id", businessId)
         .order("created_at", { ascending: false })
-        .limit(5),
+        .limit(5)
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
   const parsedMetrics = dashboardOverviewMetricsSchema.safeParse(
@@ -89,11 +99,56 @@ export default async function DashboardPage() {
     return <DashboardOverviewError />;
   }
 
+  const sourceMetrics = parsedMetrics.data;
+  const metrics = {
+    ...sourceMetrics,
+    totalCustomers: enabledModules.has("customers")
+      ? sourceMetrics.totalCustomers
+      : 0,
+    totalProducts: enabledModules.has("products")
+      ? sourceMetrics.totalProducts
+      : 0,
+    totalOrders: enabledModules.has("orders") ? sourceMetrics.totalOrders : 0,
+    totalRevenue: enabledModules.has("orders") ? sourceMetrics.totalRevenue : 0,
+    currentMonthRevenue: enabledModules.has("orders")
+      ? sourceMetrics.currentMonthRevenue
+      : 0,
+    currentMonthCollectedRevenue: enabledModules.has("orders")
+      ? sourceMetrics.currentMonthCollectedRevenue
+      : 0,
+    currentMonthOrders: enabledModules.has("orders")
+      ? sourceMetrics.currentMonthOrders
+      : 0,
+    salesTrend: enabledModules.has("orders")
+      ? sourceMetrics.salesTrend
+      : sourceMetrics.salesTrend.map((point) => ({
+          ...point,
+          revenue: 0,
+          orderCount: 0,
+        })),
+    totalStockUnits: enabledModules.has("inventory")
+      ? sourceMetrics.totalStockUnits
+      : 0,
+    inventoryValueAtCost: enabledModules.has("inventory")
+      ? sourceMetrics.inventoryValueAtCost
+      : 0,
+    lowStockCount: enabledModules.has("inventory")
+      ? sourceMetrics.lowStockCount
+      : 0,
+    outOfStockCount: enabledModules.has("inventory")
+      ? sourceMetrics.outOfStockCount
+      : 0,
+    lowStockProducts: enabledModules.has("inventory")
+      ? sourceMetrics.lowStockProducts
+      : [],
+  };
+
   return (
     <DashboardOverview
-      customers={customersResult.data}
-      metrics={parsedMetrics.data}
-      movements={movementsResult.data}
+      customers={customersResult.data ?? []}
+      enabledModuleKeys={context.enabledModuleKeys}
+      metrics={metrics}
+      movements={movementsResult.data ?? []}
       orderItems={itemsResult.data}
       orders={orders}
     />

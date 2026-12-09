@@ -35,6 +35,7 @@ export type Database = {
           id: string;
           name: string;
           business_type: Database["public"]["Enums"]["business_type"];
+          industry_key: string;
           description: string | null;
           created_by: string;
           created_at: string;
@@ -44,6 +45,7 @@ export type Database = {
           id?: string;
           name: string;
           business_type?: Database["public"]["Enums"]["business_type"];
+          industry_key?: string;
           description?: string | null;
           created_by?: string;
           created_at?: string;
@@ -53,6 +55,7 @@ export type Database = {
           id?: string;
           name?: string;
           business_type?: Database["public"]["Enums"]["business_type"];
+          industry_key?: string;
           description?: string | null;
           created_by?: string;
           created_at?: string;
@@ -65,6 +68,133 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "businesses_industry_key_fkey";
+            columns: ["industry_key"];
+            isOneToOne: false;
+            referencedRelation: "industry_templates";
+            referencedColumns: ["industry_key"];
+          },
+        ];
+      };
+      module_catalog: {
+        Row: {
+          module_key: string;
+          is_core: boolean;
+          required_module_keys: string[];
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          module_key: string;
+          is_core?: boolean;
+          required_module_keys?: string[];
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          module_key?: string;
+          is_core?: boolean;
+          required_module_keys?: string[];
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      industry_templates: {
+        Row: {
+          industry_key: string;
+          name: string;
+          description: string;
+          legacy_business_type: Database["public"]["Enums"]["business_type"];
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          industry_key: string;
+          name: string;
+          description: string;
+          legacy_business_type: Database["public"]["Enums"]["business_type"];
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          industry_key?: string;
+          name?: string;
+          description?: string;
+          legacy_business_type?: Database["public"]["Enums"]["business_type"];
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      industry_template_modules: {
+        Row: {
+          industry_key: string;
+          module_key: string;
+          is_available: boolean;
+          enabled_by_default: boolean;
+        };
+        Insert: {
+          industry_key: string;
+          module_key: string;
+          is_available?: boolean;
+          enabled_by_default?: boolean;
+        };
+        Update: {
+          industry_key?: string;
+          module_key?: string;
+          is_available?: boolean;
+          enabled_by_default?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "industry_template_modules_industry_key_fkey";
+            columns: ["industry_key"];
+            isOneToOne: false;
+            referencedRelation: "industry_templates";
+            referencedColumns: ["industry_key"];
+          },
+          {
+            foreignKeyName: "industry_template_modules_module_key_fkey";
+            columns: ["module_key"];
+            isOneToOne: false;
+            referencedRelation: "module_catalog";
+            referencedColumns: ["module_key"];
+          },
+        ];
+      };
+      business_modules: {
+        Row: {
+          business_id: string;
+          module_key: string;
+          created_at: string;
+        };
+        Insert: {
+          business_id: string;
+          module_key: string;
+          created_at?: string;
+        };
+        Update: {
+          business_id?: string;
+          module_key?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_modules_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "business_modules_module_key_fkey";
+            columns: ["module_key"];
+            isOneToOne: false;
+            referencedRelation: "module_catalog";
+            referencedColumns: ["module_key"];
           },
         ];
       };
@@ -628,6 +758,30 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      create_business: {
+        Args: {
+          p_name: string;
+          p_business_type: Database["public"]["Enums"]["business_type"];
+          p_description: string | null;
+        };
+        Returns: string;
+      };
+      create_business_for_industry: {
+        Args: {
+          p_name: string;
+          p_industry_key: string;
+          p_description: string | null;
+        };
+        Returns: string;
+      };
+      set_business_module_enabled: {
+        Args: {
+          p_business_id: string;
+          p_module_key: string;
+          p_enabled: boolean;
+        };
+        Returns: boolean;
+      };
       can_view_profile: {
         Args: { p_profile_id: string };
         Returns: boolean;

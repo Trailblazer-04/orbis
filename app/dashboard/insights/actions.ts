@@ -13,7 +13,7 @@ import {
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 async function getInsightManager(ownerOnly = false) {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("insights");
   if (context.status === "unauthenticated") {
     return {
       error: "Your session has expired. Sign in again to manage business insights.",
@@ -21,6 +21,9 @@ async function getInsightManager(ownerOnly = false) {
   }
   if (context.status === "error") {
     return { error: "Your business membership could not be verified." } as const;
+  }
+  if (context.status === "module-disabled") {
+    return { error: "Insights is not enabled for this workspace." } as const;
   }
   if (context.status === "no-business") {
     return { error: "You need a business workspace to view insights." } as const;

@@ -6,12 +6,15 @@ import type { InventoryMovement } from "@/lib/validations/inventory";
 const MOVEMENT_PAGE_SIZE = 100;
 
 export default async function InventoryPage() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("inventory");
   if (context.status === "unauthenticated") {
     redirect("/login");
   }
   if (context.status === "no-business") {
     redirect("/onboarding");
+  }
+  if (context.status === "module-disabled") {
+    redirect("/dashboard");
   }
   if (context.status === "error") {
     throw context.error;

@@ -29,6 +29,16 @@ export default async function OnboardingPage() {
     redirect("/dashboard");
   }
 
+  const { data: industryTemplates, error: templatesError } = await supabase
+    .from("industry_templates")
+    .select("industry_key, name, description")
+    .eq("is_active", true)
+    .order("name");
+
+  if (templatesError) {
+    throw templatesError;
+  }
+
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
@@ -49,7 +59,7 @@ export default async function OnboardingPage() {
         </p>
 
         <div className="onboarding-card">
-          <BusinessForm />
+          <BusinessForm industryTemplates={industryTemplates ?? []} />
         </div>
       </section>
     </main>

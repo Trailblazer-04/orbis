@@ -9,29 +9,13 @@ import {
   type DashboardIconName,
 } from "@/components/dashboard/dashboard-icon";
 import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
-
-const navigationItems: {
-  href: string;
-  label: string;
-  icon: DashboardIconName;
-}[] = [
-  { href: "/dashboard", label: "Overview", icon: "overview" },
-  { href: "/dashboard/customers", label: "Customers", icon: "customers" },
-  { href: "/dashboard/products", label: "Products", icon: "products" },
-  { href: "/dashboard/inventory", label: "Inventory", icon: "inventory" },
-  { href: "/dashboard/orders", label: "Orders", icon: "orders" },
-  { href: "/dashboard/insights", label: "Insights & Actions", icon: "insights" },
-  {
-    href: "/dashboard/command-center",
-    label: "AI Command Center",
-    icon: "command-center",
-  },
-  { href: "/dashboard/settings", label: "Settings", icon: "settings" },
-];
+import type { ModuleDefinition } from "@/lib/modules/registry";
 
 type DashboardShellProps = {
   activeBusinessId: string;
   businessName: string;
+  canManageModules: boolean;
+  modules: readonly ModuleDefinition[];
   userName: string;
   workspaces: { id: string; name: string }[];
   children: ReactNode;
@@ -40,6 +24,8 @@ type DashboardShellProps = {
 export function DashboardShell({
   activeBusinessId,
   businessName,
+  canManageModules,
+  modules,
   userName,
   workspaces,
   children,
@@ -75,31 +61,47 @@ export function DashboardShell({
           workspaces={workspaces}
         />
         <nav aria-label="Main navigation" className="dashboard-nav">
-          {navigationItems.map((item) => {
+          {modules.map((item) => {
             const isActive =
-              item.href === "/dashboard"
-                ? pathname === item.href
-                : pathname.startsWith(item.href);
+              item.route === "/dashboard"
+                ? pathname === item.route
+                : pathname.startsWith(item.route);
 
             return (
               <Link
                 aria-current={isActive ? "page" : undefined}
                 className={`dashboard-nav-link${isActive ? " is-active" : ""}`}
-                href={item.href}
-                key={item.href}
+                href={item.route}
+                key={item.key}
                 onClick={() => setIsSidebarOpen(false)}
               >
                 <DashboardIcon
                   className="dashboard-nav-icon"
                   name={item.icon}
                 />
-                <span>{item.label}</span>
+                <span>{item.name}</span>
                 {item.icon === "command-center" && (
                   <span className="nav-ai-tag">AI</span>
                 )}
               </Link>
             );
           })}
+          {canManageModules && (
+            <Link
+              aria-current={
+                pathname.startsWith("/dashboard/modules") ? "page" : undefined
+              }
+              className={`dashboard-nav-link${pathname.startsWith("/dashboard/modules") ? " is-active" : ""}`}
+              href="/dashboard/modules"
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <DashboardIcon
+                className="dashboard-nav-icon"
+                name="settings"
+              />
+              <span>Manage modules</span>
+            </Link>
+          )}
         </nav>
 
         <div className="dashboard-sidebar-footer">

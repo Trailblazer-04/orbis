@@ -3,12 +3,15 @@ import { BusinessInsights } from "@/components/insights/business-insights";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 export default async function BusinessInsightsPage() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("insights");
   if (context.status === "unauthenticated") {
     redirect("/login");
   }
   if (context.status === "no-business") {
     redirect("/onboarding");
+  }
+  if (context.status === "module-disabled") {
+    redirect("/dashboard");
   }
   if (context.status === "error") {
     throw context.error;

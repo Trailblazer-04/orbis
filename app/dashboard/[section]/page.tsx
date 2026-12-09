@@ -18,11 +18,6 @@ const sections: Record<
     description: "Keep your products and services organized in one place.",
     icon: "products",
   },
-  settings: {
-    title: "Settings",
-    description: "Manage your workspace preferences.",
-    icon: "settings",
-  },
 };
 
 export default async function DashboardSectionPage({

@@ -3,12 +3,15 @@ import { ProductManagement } from "@/components/products/product-management";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 export default async function ProductsPage() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("products");
   if (context.status === "unauthenticated") {
     redirect("/login");
   }
   if (context.status === "no-business") {
     redirect("/onboarding");
+  }
+  if (context.status === "module-disabled") {
+    redirect("/dashboard");
   }
   if (context.status === "error") {
     throw context.error;

@@ -4,12 +4,15 @@ import { getActiveBusinessContext } from "@/lib/business-workspace";
 import type { Customer } from "@/lib/validations/customer";
 
 export default async function CustomersPage() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("customers");
   if (context.status === "unauthenticated") {
     redirect("/login");
   }
   if (context.status === "no-business") {
     redirect("/onboarding");
+  }
+  if (context.status === "module-disabled") {
+    redirect("/dashboard");
   }
   if (context.status === "error") {
     throw context.error;

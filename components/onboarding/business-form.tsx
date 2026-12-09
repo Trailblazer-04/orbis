@@ -3,27 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { createBusinessAction } from "@/app/onboarding/actions";
-import {
-  businessTypes,
-  type BusinessOnboardingResult,
-} from "@/lib/validations/business";
-
-const businessTypeLabels: Record<(typeof businessTypes)[number], string> = {
-  retail: "Retail",
-  restaurant: "Restaurant or food service",
-  services: "Services",
-  other: "Other",
-};
+import type { BusinessOnboardingResult } from "@/lib/validations/business";
 
 export function BusinessForm({
   submitLabel = "Continue",
+  industryTemplates,
 }: {
   submitLabel?: string;
+  industryTemplates: {
+    industry_key: string;
+    name: string;
+    description: string;
+  }[];
 }) {
   const router = useRouter();
   const submissionInProgress = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<BusinessOnboardingResult | null>(null);
+  const [selectedIndustryKey, setSelectedIndustryKey] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,31 +83,45 @@ export function BusinessForm({
       </div>
 
       <div className="form-field">
-        <label htmlFor="businessType">Business type</label>
+        <label htmlFor="industryKey">Industry</label>
+        {industryTemplates.length === 0 && (
+          <span className="field-error" role="alert">
+            Industry templates are unavailable. Apply the latest Supabase
+            migration, then reload this page.
+          </span>
+        )}
         <select
           aria-describedby={
-            result?.fieldErrors?.businessType
-              ? "business-type-error"
+            result?.fieldErrors?.industryKey
+              ? "industry-key-error"
               : undefined
           }
-          aria-invalid={Boolean(result?.fieldErrors?.businessType)}
+          aria-invalid={Boolean(result?.fieldErrors?.industryKey)}
           defaultValue=""
-          id="businessType"
-          name="businessType"
+          id="industryKey"
+          name="industryKey"
+          onChange={(event) => setSelectedIndustryKey(event.target.value)}
           required
+          disabled={industryTemplates.length === 0}
         >
           <option disabled value="">
-            Select a type
+            Select an industry
           </option>
-          {businessTypes.map((businessType) => (
-            <option key={businessType} value={businessType}>
-              {businessTypeLabels[businessType]}
+          {industryTemplates.map((template) => (
+            <option key={template.industry_key} value={template.industry_key}>
+              {template.name}
             </option>
           ))}
         </select>
-        {result?.fieldErrors?.businessType && (
-          <span className="field-error" id="business-type-error">
-            {result.fieldErrors.businessType}
+        {result?.fieldErrors?.industryKey ? (
+          <span className="field-error" id="industry-key-error">
+            {result.fieldErrors.industryKey}
+          </span>
+        ) : (
+          <span className="field-help">
+            {industryTemplates.find(
+              (template) => template.industry_key === selectedIndustryKey,
+            )?.description ?? "Your selection suggests a starting set of modules."}
           </span>
         )}
       </div>
@@ -149,10 +160,14 @@ export function BusinessForm({
 
       <button
         className="auth-submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || industryTemplates.length === 0}
         type="submit"
       >
-        {isSubmitting ? "Creating your business..." : submitLabel}
+        {industryTemplates.length === 0
+          ? "Industries unavailable"
+          : isSubmitting
+            ? "Creating your business..."
+            : submitLabel}
       </button>
     </form>
   );

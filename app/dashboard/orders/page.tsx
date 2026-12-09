@@ -3,12 +3,15 @@ import { OrderManagement } from "@/components/orders/order-management";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 export default async function OrdersPage() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("orders");
   if (context.status === "unauthenticated") {
     redirect("/login");
   }
   if (context.status === "no-business") {
     redirect("/onboarding");
+  }
+  if (context.status === "module-disabled") {
+    redirect("/dashboard");
   }
   if (context.status === "error") {
     throw context.error;

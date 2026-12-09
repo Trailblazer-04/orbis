@@ -1,0 +1,96 @@
+import type { DashboardIconName } from "@/components/dashboard/dashboard-icon";
+
+export const moduleRegistry = [
+  {
+    key: "overview",
+    name: "Overview",
+    description: "A live summary of this business's activity and performance.",
+    icon: "overview",
+    route: "/dashboard",
+    availabilityRequirements: [],
+    core: true,
+  },
+  {
+    key: "customers",
+    name: "Customers",
+    description: "Manage customer details and business relationships.",
+    icon: "customers",
+    route: "/dashboard/customers",
+    availabilityRequirements: [],
+    core: false,
+  },
+  {
+    key: "products",
+    name: "Products",
+    description: "Maintain the product and service catalog.",
+    icon: "products",
+    route: "/dashboard/products",
+    availabilityRequirements: [],
+    core: false,
+  },
+  {
+    key: "inventory",
+    name: "Inventory",
+    description: "Track stock levels, alerts, and stock movements.",
+    icon: "inventory",
+    route: "/dashboard/inventory",
+    availabilityRequirements: ["products"],
+    core: false,
+  },
+  {
+    key: "orders",
+    name: "Orders",
+    description: "Create and manage customer orders and payments.",
+    icon: "orders",
+    route: "/dashboard/orders",
+    availabilityRequirements: ["customers", "products"],
+    core: false,
+  },
+  {
+    key: "insights",
+    name: "Insights & Actions",
+    description: "Review business trends and approve suggested actions.",
+    icon: "insights",
+    route: "/dashboard/insights",
+    availabilityRequirements: ["customers", "products", "inventory", "orders"],
+    core: false,
+  },
+  {
+    key: "command-center",
+    name: "AI Command Center",
+    description: "Ask questions about data from enabled business modules.",
+    icon: "command-center",
+    route: "/dashboard/command-center",
+    availabilityRequirements: [],
+    core: false,
+  },
+] as const satisfies readonly {
+  key: string;
+  name: string;
+  description: string;
+  icon: DashboardIconName;
+  route: string;
+  availabilityRequirements: readonly string[];
+  core: boolean;
+}[];
+
+export type ModuleDefinition = (typeof moduleRegistry)[number];
+export type ModuleKey = ModuleDefinition["key"];
+
+export function getModuleDefinition(
+  moduleKey: string,
+): ModuleDefinition | undefined {
+  return moduleRegistry.find((module) => module.key === moduleKey);
+}
+
+export function isModuleAvailable(
+  module: ModuleDefinition,
+  enabledModuleKeys: ReadonlySet<string>,
+) {
+  return (
+    enabledModuleKeys.has(module.key) &&
+    module.availabilityRequirements.every((requiredModule) =>
+      enabledModuleKeys.has(requiredModule),
+    )
+  );
+}

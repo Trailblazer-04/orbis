@@ -11,7 +11,7 @@ import {
 } from "@/lib/validations/product";
 
 async function getProductManager() {
-  const context = await getActiveBusinessContext();
+  const context = await getActiveBusinessContext("products");
   if (context.status === "unauthenticated") {
     return {
       error: "Your session has expired. Sign in again to manage products.",
@@ -22,6 +22,9 @@ async function getProductManager() {
   }
   if (context.status === "error") {
     return { error: context.error.message } as const;
+  }
+  if (context.status === "module-disabled") {
+    return { error: "Products is not enabled for this workspace." } as const;
   }
   if (
     context.membership.role !== "owner" &&
