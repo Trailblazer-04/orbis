@@ -280,3 +280,190 @@ export interface PurchaseOrderRecord {
   updatedAt: string;
   items: PurchaseOrderItemRecord[];
 }
+
+export const machineStatusSchema = z.enum([
+  "available",
+  "in_use",
+  "maintenance",
+  "offline",
+]);
+export type MachineStatus = z.infer<typeof machineStatusSchema>;
+
+export const machineSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Machine name must be at least 2 characters.")
+    .max(120, "Machine name must be 120 characters or fewer."),
+  code: z
+    .string()
+    .trim()
+    .min(1, "Machine code is required.")
+    .max(40, "Machine code must be 40 characters or fewer."),
+  workCenter: z
+    .string()
+    .trim()
+    .max(80, "Work center must be 80 characters or fewer.")
+    .transform((value) => value || null),
+  status: machineStatusSchema,
+  hourlyOperatingCost: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid hourly operating cost.")
+    .transform(Number)
+    .refine((value) => Number.isFinite(value) && value >= 0, "Cost cannot be negative."),
+  notes: z
+    .string()
+    .trim()
+    .max(1000, "Notes must be 1000 characters or fewer.")
+    .transform((value) => value || null),
+});
+
+export interface MachineRecord {
+  id: string;
+  businessId: string;
+  name: string;
+  code: string;
+  workCenter: string | null;
+  status: MachineStatus;
+  hourlyOperatingCost: number;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const productionWorkerSchema = z.object({
+  userId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid team member.").nullable()),
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Worker name must be at least 2 characters.")
+    .max(120, "Worker name must be 120 characters or fewer."),
+  roleTitle: z
+    .string()
+    .trim()
+    .min(2, "Role title must be at least 2 characters.")
+    .max(80, "Role title must be 80 characters or fewer."),
+  shift: z
+    .string()
+    .trim()
+    .min(2, "Shift is required.")
+    .max(40, "Shift must be 40 characters or fewer."),
+  hourlyRate: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid hourly rate.")
+    .transform(Number)
+    .refine((value) => Number.isFinite(value) && value >= 0, "Rate cannot be negative."),
+  isActive: z.boolean(),
+  responsibilities: z
+    .string()
+    .trim()
+    .max(1000, "Responsibilities must be 1000 characters or fewer.")
+    .transform((value) => value || null),
+});
+
+export interface ProductionWorkerRecord {
+  id: string;
+  businessId: string;
+  userId: string | null;
+  fullName: string;
+  roleTitle: string;
+  shift: string;
+  hourlyRate: number;
+  isActive: boolean;
+  responsibilities: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const assignProductionResourcesSchema = z.object({
+  orderId: z.string().uuid("Choose a valid production order."),
+  machineId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid machine.").nullable()),
+  workerId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid worker.").nullable()),
+  scheduledDate: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .refine(
+      (value) => value === null || /^\d{4}-\d{2}-\d{2}$/.test(value),
+      "Choose a valid scheduled date.",
+    ),
+});
+
+export const productionCostTypeSchema = z.enum([
+  "labor",
+  "machine",
+  "overhead",
+  "other",
+]);
+export type ProductionCostType = z.infer<typeof productionCostTypeSchema>;
+
+export const productionCostEntrySchema = z.object({
+  productionOrderId: z.string().uuid("Choose a production order."),
+  costType: productionCostTypeSchema,
+  description: z
+    .string()
+    .trim()
+    .min(2, "Description must be at least 2 characters.")
+    .max(160, "Description must be 160 characters or fewer."),
+  hours: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter valid hours.")
+    .transform(Number)
+    .refine((value) => Number.isFinite(value) && value >= 0, "Hours cannot be negative."),
+  rate: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid rate.")
+    .transform(Number)
+    .refine((value) => Number.isFinite(value) && value >= 0, "Rate cannot be negative."),
+  amount: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid amount.")
+    .transform(Number)
+    .refine((value) => Number.isFinite(value) && value >= 0, "Amount cannot be negative."),
+  workerId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid worker.").nullable()),
+  machineId: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .pipe(z.string().uuid("Choose a valid machine.").nullable()),
+  incurredAt: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
+});
+
+export interface ProductionCostEntryRecord {
+  id: string;
+  businessId: string;
+  productionOrderId: string;
+  costType: ProductionCostType;
+  description: string;
+  hours: number;
+  rate: number;
+  amount: number;
+  workerId: string | null;
+  machineId: string | null;
+  incurredAt: string;
+  createdAt: string;
+}

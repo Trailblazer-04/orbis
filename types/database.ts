@@ -231,6 +231,9 @@ export type Database = {
           quantity_produced: number;
           deadline: string;
           assigned_to: string | null;
+          machine_id: string | null;
+          worker_id: string | null;
+          scheduled_date: string | null;
           status: Database["public"]["Enums"]["production_status"];
           qc_status: "not_applicable" | "pending_inspection" | "passed" | "rework_required" | "rejected";
           materials_consumed: boolean;
@@ -251,6 +254,9 @@ export type Database = {
           quantity_produced?: number;
           deadline: string;
           assigned_to?: string | null;
+          machine_id?: string | null;
+          worker_id?: string | null;
+          scheduled_date?: string | null;
           status?: Database["public"]["Enums"]["production_status"];
           qc_status?: "not_applicable" | "pending_inspection" | "passed" | "rework_required" | "rejected";
           materials_consumed?: boolean;
@@ -271,6 +277,9 @@ export type Database = {
           quantity_produced?: number;
           deadline?: string;
           assigned_to?: string | null;
+          machine_id?: string | null;
+          worker_id?: string | null;
+          scheduled_date?: string | null;
           status?: Database["public"]["Enums"]["production_status"];
           qc_status?: "not_applicable" | "pending_inspection" | "passed" | "rework_required" | "rejected";
           materials_consumed?: boolean;
@@ -455,6 +464,135 @@ export type Database = {
           quantity?: number;
           unit_cost?: number;
           line_total?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      machines: {
+        Row: {
+          id: string;
+          business_id: string;
+          name: string;
+          code: string;
+          work_center: string | null;
+          status: Database["public"]["Enums"]["machine_status"];
+          hourly_operating_cost: number;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          name: string;
+          code: string;
+          work_center?: string | null;
+          status?: Database["public"]["Enums"]["machine_status"];
+          hourly_operating_cost?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          name?: string;
+          code?: string;
+          work_center?: string | null;
+          status?: Database["public"]["Enums"]["machine_status"];
+          hourly_operating_cost?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      production_workers: {
+        Row: {
+          id: string;
+          business_id: string;
+          user_id: string | null;
+          full_name: string;
+          role_title: string;
+          shift: string;
+          hourly_rate: number;
+          is_active: boolean;
+          responsibilities: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          user_id?: string | null;
+          full_name: string;
+          role_title?: string;
+          shift?: string;
+          hourly_rate?: number;
+          is_active?: boolean;
+          responsibilities?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          user_id?: string | null;
+          full_name?: string;
+          role_title?: string;
+          shift?: string;
+          hourly_rate?: number;
+          is_active?: boolean;
+          responsibilities?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      production_cost_entries: {
+        Row: {
+          id: string;
+          business_id: string;
+          production_order_id: string;
+          cost_type: Database["public"]["Enums"]["production_cost_type"];
+          description: string;
+          hours: number;
+          rate: number;
+          amount: number;
+          worker_id: string | null;
+          machine_id: string | null;
+          incurred_at: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          production_order_id: string;
+          cost_type: Database["public"]["Enums"]["production_cost_type"];
+          description: string;
+          hours?: number;
+          rate?: number;
+          amount: number;
+          worker_id?: string | null;
+          machine_id?: string | null;
+          incurred_at?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          production_order_id?: string;
+          cost_type?: Database["public"]["Enums"]["production_cost_type"];
+          description?: string;
+          hours?: number;
+          rate?: number;
+          amount?: number;
+          worker_id?: string | null;
+          machine_id?: string | null;
+          incurred_at?: string;
+          created_by?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -1945,6 +2083,16 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      assign_production_resources: {
+        Args: {
+          p_business_id: string;
+          p_order_id: string;
+          p_machine_id: string | null;
+          p_worker_id: string | null;
+          p_scheduled_date: string | null;
+        };
+        Returns: Database["public"]["Tables"]["production_orders"]["Row"];
+      };
       record_quality_inspection: {
         Args: {
           p_business_id: string;
@@ -2436,6 +2584,8 @@ export type Database = {
       };
     };
     Enums: {
+      machine_status: "available" | "in_use" | "maintenance" | "offline";
+      production_cost_type: "labor" | "machine" | "overhead" | "other";
       purchase_order_status: "draft" | "ordered" | "received" | "cancelled";
       appointment_status:
         | "pending"
