@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
+import { ConsultingOverview } from "@/components/dashboard/consulting-overview";
 import {
   DashboardOverview,
   DashboardOverviewError,
 } from "@/components/dashboard/dashboard-overview";
 import { ServiceOverview } from "@/components/dashboard/service-overview";
+import { consultingOverviewMetricsSchema } from "@/lib/validations/consulting";
 import { serviceOverviewMetricsSchema } from "@/lib/validations/appointment";
 import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-overview";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
@@ -28,6 +30,48 @@ export default async function DashboardPage() {
 
   const { supabase, businessId } = context;
   const enabledModules = new Set(context.enabledModuleKeys);
+  const isConsultingOverview =
+    enabledModules.has("engagements") && !enabledModules.has("orders");
+
+  if (isConsultingOverview) {
+    const [consultingResult, clientCountResult] = await Promise.all([
+      supabase.rpc("get_consulting_dashboard_overview", {
+        p_business_id: businessId,
+      }),
+      enabledModules.has("customers")
+        ? supabase
+            .from("customers")
+            .select("id", { count: "exact", head: true })
+            .eq("business_id", businessId)
+        : Promise.resolve({ count: 0, error: null }),
+    ]);
+
+    const parsedConsulting = consultingOverviewMetricsSchema.safeParse(
+      consultingResult.data,
+    );
+    if (
+      consultingResult.error ||
+      !parsedConsulting.success ||
+      clientCountResult.error
+    ) {
+      console.error("[Overview] Consulting overview lookup failed.", {
+        consultingCode: consultingResult.error?.code,
+        clientCode: clientCountResult.error?.code,
+        invalidMetrics: !parsedConsulting.success,
+      });
+      return <DashboardOverviewError />;
+    }
+
+    return (
+      <ConsultingOverview
+        asOfDate={new Date().toISOString().slice(0, 10)}
+        enabledModuleKeys={context.enabledModuleKeys}
+        metrics={parsedConsulting.data}
+        totalClients={clientCountResult.count ?? 0}
+      />
+    );
+  }
+
   const isServiceOverview =
     (enabledModules.has("services") || enabledModules.has("appointments")) &&
     !enabledModules.has("orders");

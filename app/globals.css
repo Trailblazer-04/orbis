@@ -7120,3 +7120,65 @@ a:hover {
   gap: 4px;
   flex: 0 0 auto;
 }
+
+
+.consulting-overdue-text {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.consulting-status-pill,
+.consulting-task-pill,
+.consulting-priority-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.consulting-status-pill.status-upcoming,
+.consulting-task-pill.status-todo {
+  background: #f3f5f3;
+  color: #4b5950;
+}
+
+.consulting-status-pill.status-active,
+.consulting-task-pill.status-in_progress {
+  background: #eef4fb;
+  color: #21568a;
+}
+
+.consulting-status-pill.status-on_hold,
+.consulting-task-pill.status-review {
+  background: #fef6e7;
+  color: #8f5c14;
+}
+
+.consulting-status-pill.status-completed,
+.consulting-task-pill.status-done {
+  background: #edf5ef;
+  color: var(--green-dark);
+}
+
+.consulting-status-pill.status-cancelled {
+  background: #fdf0ef;
+  color: var(--danger);
+}
+
+.consulting-priority-pill.priority-low {
+  background: #f3f5f3;
+  color: #536159;
+}
+
+.consulting-priority-pill.priority-medium {
+  background: #fef6e7;
+  color: #8f5c14;
+}
+
+.consulting-priority-pill.priority-high {
+  background: #fdf0ef;
+  color: var(--danger);
+}

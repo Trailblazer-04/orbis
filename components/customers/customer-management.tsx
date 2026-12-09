@@ -9,10 +9,23 @@ import {
 } from "@/app/dashboard/customers/actions";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
 import type { AppointmentStatus } from "@/lib/validations/appointment";
+import type { EngagementStatus } from "@/lib/validations/consulting";
 import type {
   Customer,
   CustomerActionResult,
 } from "@/lib/validations/customer";
+
+export type CustomerEngagementSummary = {
+  id: string;
+  customer_id: string;
+  engagement_number: string;
+  title: string;
+  start_date: string;
+  deadline: string;
+  status: EngagementStatus;
+  fee_amount: number;
+  amount_paid: number;
+};
 
 export type CustomerAppointmentSummary = {
   id: string;
@@ -79,16 +92,28 @@ function formatTime(value: string) {
   return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
+const engagementStatusLabels: Record<EngagementStatus, string> = {
+  upcoming: "Upcoming",
+  active: "Active",
+  on_hold: "On hold",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
 export function CustomerManagement({
   customers: initialCustomers,
   appointments = [],
+  engagements = [],
   isServiceBusiness = false,
+  isConsultingBusiness = false,
   canManage,
   loadError,
 }: {
   customers: Customer[];
   appointments?: CustomerAppointmentSummary[];
+  engagements?: CustomerEngagementSummary[];
   isServiceBusiness?: boolean;
+  isConsultingBusiness?: boolean;
   canManage: boolean;
   loadError: string | null;
 }) {
@@ -107,6 +132,16 @@ export function CustomerManagement({
     }
     return map;
   }, [appointments]);
+
+  const engagementsByCustomer = useMemo(() => {
+    const map = new Map<string, CustomerEngagementSummary[]>();
+    for (const engagement of engagements) {
+      const list = map.get(engagement.customer_id) ?? [];
+      list.push(engagement);
+      map.set(engagement.customer_id, list);
+    }
+    return map;
+  }, [engagements]);
 
   useEffect(() => {
     setCustomers(initialCustomers);
@@ -296,10 +331,16 @@ export function CustomerManagement({
                   <th scope="col">Email</th>
                   <th scope="col">Phone</th>
                   <th scope="col">
-                    {isServiceBusiness ? "Total appointments" : "Total orders"}
+                    {isServiceBusiness
+                      ? "Total appointments"
+                      : isConsultingBusiness
+                        ? "Engagements"
+                        : "Total orders"}
                   </th>
                   <th scope="col">
-                    {isServiceBusiness ? "Total spent" : "Total spending"}
+                    {isServiceBusiness || isConsultingBusiness
+                      ? "Total spent"
+                      : "Total spending"}
                   </th>
                   <th scope="col">Date added</th>
                   <th scope="col">
@@ -311,12 +352,17 @@ export function CustomerManagement({
                 {filteredCustomers.map((customer) => {
                   const customerAppointments =
                     appointmentsByCustomer.get(customer.id) ?? [];
+                  const customerEngagements =
+                    engagementsByCustomer.get(customer.id) ?? [];
                   const serviceSpent = customerAppointments
                     .filter(
                       (item) =>
                         item.status !== "cancelled" &&
                         item.status !== "no_show",
                     )
+                    .reduce((sum, item) => sum + Number(item.amount_paid), 0);
+                  const consultingSpent = customerEngagements
+                    .filter((item) => item.status !== "cancelled")
                     .reduce((sum, item) => sum + Number(item.amount_paid), 0);
 
                   return (
@@ -340,13 +386,17 @@ export function CustomerManagement({
                     <td>
                       {isServiceBusiness
                         ? customerAppointments.length
-                        : customer.total_orders}
+                        : isConsultingBusiness
+                          ? customerEngagements.length
+                          : customer.total_orders}
                     </td>
                     <td className="customer-spending">
                       {currencyFormatter.format(
                         isServiceBusiness
                           ? serviceSpent
-                          : customer.total_spending,
+                          : isConsultingBusiness
+                            ? consultingSpent
+                            : customer.total_spending,
                       )}
                     </td>
                     <td>
@@ -404,6 +454,12 @@ export function CustomerManagement({
           }
           canManage={canManage}
           dialog={dialog}
+          engagements={
+            "customer" in dialog
+              ? engagementsByCustomer.get(dialog.customer.id) ?? []
+              : []
+          }
+          isConsultingBusiness={isConsultingBusiness}
           isServiceBusiness={isServiceBusiness}
           onClose={() => {
             setDialog(null);
@@ -421,7 +477,9 @@ export function CustomerManagement({
 function CustomerDialog({
   dialog,
   appointments,
+  engagements,
   isServiceBusiness,
+  isConsultingBusiness,
   canManage,
   onClose,
   onSaved,
@@ -430,7 +488,9 @@ function CustomerDialog({
 }: {
   dialog: Exclude<CustomerDialog, null>;
   appointments: CustomerAppointmentSummary[];
+  engagements: CustomerEngagementSummary[];
   isServiceBusiness: boolean;
+  isConsultingBusiness: boolean;
   canManage: boolean;
   onClose: () => void;
   onSaved: (customer: Customer) => void;
@@ -638,6 +698,47 @@ function CustomerDialog({
                     </dd>
                   </div>
                 </>
+              ) : isConsultingBusiness ? (
+                <>
+                  <div>
+                    <dt>Total engagements</dt>
+                    <dd>{engagements.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Completed</dt>
+                    <dd>
+                      {
+                        engagements.filter((item) => item.status === "completed")
+                          .length
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Active / Upcoming</dt>
+                    <dd>
+                      {
+                        engagements.filter(
+                          (item) =>
+                            item.status === "active" ||
+                            item.status === "upcoming",
+                        ).length
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Total fees paid</dt>
+                    <dd>
+                      {currencyFormatter.format(
+                        engagements
+                          .filter((item) => item.status !== "cancelled")
+                          .reduce(
+                            (sum, item) => sum + Number(item.amount_paid),
+                            0,
+                          ),
+                      )}
+                    </dd>
+                  </div>
+                </>
               ) : (
                 <>
                   <div>
@@ -651,6 +752,54 @@ function CustomerDialog({
                 </>
               )}
             </dl>
+            {isConsultingBusiness && (
+              <div className="customer-appointments-section">
+                <div className="settings-modules-header">
+                  <h3>Client engagements</h3>
+                  <Link
+                    className="settings-inline-link"
+                    href="/dashboard/engagements"
+                  >
+                    Open engagements
+                  </Link>
+                </div>
+                {engagements.length === 0 ? (
+                  <p className="settings-muted-note">
+                    No engagements recorded for this client yet.
+                  </p>
+                ) : (
+                  <ul className="customer-appointment-list">
+                    {engagements.slice(0, 6).map((item) => (
+                      <li className="customer-appointment-item" key={item.id}>
+                        <div>
+                          <strong>
+                            {item.title} · {item.engagement_number}
+                          </strong>
+                          <small>
+                            Due{" "}
+                            {dateFormatter.format(
+                              new Date(`${item.deadline.slice(0, 10)}T12:00:00Z`),
+                            )}
+                          </small>
+                        </div>
+                        <div className="customer-appointment-meta">
+                          <span
+                            className={`consulting-status-pill status-${item.status}`}
+                          >
+                            {engagementStatusLabels[item.status]}
+                          </span>
+                          <small>
+                            {currencyFormatter.format(Number(item.amount_paid))}{" "}
+                            /{" "}
+                            {currencyFormatter.format(Number(item.fee_amount))}
+                          </small>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {isServiceBusiness && (
               <div className="customer-appointments-section">
                 <div className="settings-modules-header">

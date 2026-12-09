@@ -38,6 +38,24 @@ export const moduleRegistry = [
     core: false,
   },
   {
+    key: "engagements",
+    name: "Engagements",
+    description: "Manage client projects, deadlines, objectives, and billing.",
+    icon: "engagements",
+    route: "/dashboard/engagements",
+    availabilityRequirements: ["customers"],
+    core: false,
+  },
+  {
+    key: "tasks",
+    name: "Deliverables & Tasks",
+    description: "Break engagements into tasks, assign consultants, and track progress.",
+    icon: "tasks",
+    route: "/dashboard/tasks",
+    availabilityRequirements: ["engagements"],
+    core: false,
+  },
+  {
     key: "products",
     name: "Products",
     description: "Maintain the product and service catalog.",
@@ -122,7 +140,8 @@ export function isModuleAvailable(
     const hasServices =
       enabledModuleKeys.has("services") &&
       enabledModuleKeys.has("appointments");
-    return hasRetail || hasServices;
+    const hasConsulting = enabledModuleKeys.has("engagements");
+    return hasRetail || hasServices || hasConsulting;
   }
 
   return true;

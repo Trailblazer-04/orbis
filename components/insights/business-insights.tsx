@@ -45,6 +45,11 @@ const actionLinks: Record<
   },
   review_services: { href: "/dashboard/services", label: "Review services" },
   review_team: { href: "/dashboard/team", label: "Review team" },
+  review_engagements: {
+    href: "/dashboard/engagements",
+    label: "Review engagements",
+  },
+  review_tasks: { href: "/dashboard/tasks", label: "Review tasks" },
 };
 
 function formatDate(value: string) {

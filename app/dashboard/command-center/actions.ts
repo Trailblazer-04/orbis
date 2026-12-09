@@ -88,13 +88,20 @@ export async function askBusinessAssistant(
   const enabledModuleSet = new Set(context.enabledModuleKeys);
   const hasServiceModules =
     enabledModuleSet.has("services") || enabledModuleSet.has("appointments");
+  const hasConsultingModules =
+    enabledModuleSet.has("engagements") || enabledModuleSet.has("tasks");
 
-  const [assistantResult, serviceResult] = await Promise.all([
+  const [assistantResult, serviceResult, consultingResult] = await Promise.all([
     context.supabase.rpc("get_business_assistant_context", {
       p_business_id: context.businessId,
     }),
     hasServiceModules
       ? context.supabase.rpc("get_service_assistant_context", {
+          p_business_id: context.businessId,
+        })
+      : Promise.resolve({ data: null, error: null }),
+    hasConsultingModules
+      ? context.supabase.rpc("get_consulting_assistant_context", {
           p_business_id: context.businessId,
         })
       : Promise.resolve({ data: null, error: null }),
@@ -120,6 +127,9 @@ export async function askBusinessAssistant(
 
   if (hasServiceModules && serviceResult.data && !serviceResult.error) {
     businessContext.serviceOperations = serviceResult.data;
+  }
+  if (hasConsultingModules && consultingResult.data && !consultingResult.error) {
+    businessContext.consultingOperations = consultingResult.data;
   }
 
   return getAssistantAnswer({

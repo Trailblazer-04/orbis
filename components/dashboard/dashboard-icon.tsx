@@ -10,6 +10,8 @@ export type DashboardIconName =
   | "command-center"
   | "services"
   | "appointments"
+  | "engagements"
+  | "tasks"
   | "team"
   | "settings";
 
@@ -83,6 +85,18 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
     <>
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
       <path d="M8 3.5v3M16 3.5v3M3.5 9.5h17M8.5 14l2 2 4.5-4.5" />
+    </>
+  ),
+  engagements: (
+    <>
+      <path d="M4 6.5h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-12Z" />
+      <path d="M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5M8 12h8M8 16h5" />
+    </>
+  ),
+  tasks: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="m8 10 1.5 1.5L12.5 8.5M14.5 10H17M8 15l1.5 1.5 3-3M14.5 15H17" />
     </>
   ),
 };

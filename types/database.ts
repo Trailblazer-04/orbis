@@ -165,6 +165,127 @@ export type Database = {
           },
         ];
       };
+      engagement_tasks: {
+        Row: {
+          id: string;
+          business_id: string;
+          engagement_id: string;
+          title: string;
+          description: string | null;
+          assigned_to: string | null;
+          priority: Database["public"]["Enums"]["task_priority"];
+          status: Database["public"]["Enums"]["task_status"];
+          due_date: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          engagement_id: string;
+          title: string;
+          description?: string | null;
+          assigned_to?: string | null;
+          priority?: Database["public"]["Enums"]["task_priority"];
+          status?: Database["public"]["Enums"]["task_status"];
+          due_date?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          engagement_id?: string;
+          title?: string;
+          description?: string | null;
+          assigned_to?: string | null;
+          priority?: Database["public"]["Enums"]["task_priority"];
+          status?: Database["public"]["Enums"]["task_status"];
+          due_date?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "engagement_tasks_business_engagement_fkey";
+            columns: ["business_id", "engagement_id"];
+            isOneToOne: false;
+            referencedRelation: "engagements";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      engagements: {
+        Row: {
+          id: string;
+          business_id: string;
+          engagement_number: string;
+          customer_id: string;
+          client_name: string;
+          title: string;
+          objective: string | null;
+          description: string | null;
+          lead_id: string | null;
+          start_date: string;
+          deadline: string;
+          status: Database["public"]["Enums"]["engagement_status"];
+          fee_amount: number;
+          amount_paid: number;
+          payment_status: Database["public"]["Enums"]["payment_status"];
+          invoice_number: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          engagement_number?: string;
+          customer_id: string;
+          client_name: string;
+          title: string;
+          objective?: string | null;
+          description?: string | null;
+          lead_id?: string | null;
+          start_date: string;
+          deadline: string;
+          status?: Database["public"]["Enums"]["engagement_status"];
+          fee_amount?: number;
+          amount_paid?: number;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          invoice_number?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          engagement_number?: string;
+          customer_id?: string;
+          client_name?: string;
+          title?: string;
+          objective?: string | null;
+          description?: string | null;
+          lead_id?: string | null;
+          start_date?: string;
+          deadline?: string;
+          status?: Database["public"]["Enums"]["engagement_status"];
+          fee_amount?: number;
+          amount_paid?: number;
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          invoice_number?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "engagements_business_customer_fkey";
+            columns: ["business_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
       appointments: {
         Row: {
           id: string;
@@ -1085,6 +1206,56 @@ export type Database = {
         };
         Returns: boolean;
       };
+      get_consulting_dashboard_overview: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      get_consulting_assistant_context: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      save_engagement: {
+        Args: {
+          p_business_id: string;
+          p_engagement_id: string | null;
+          p_customer_id: string;
+          p_title: string;
+          p_objective: string | null;
+          p_description: string | null;
+          p_lead_id: string | null;
+          p_start_date: string;
+          p_deadline: string;
+          p_status: Database["public"]["Enums"]["engagement_status"];
+          p_fee_amount: number;
+          p_amount_paid: number;
+          p_invoice_number: string | null;
+        };
+        Returns: Database["public"]["Tables"]["engagements"]["Row"];
+      };
+      update_engagement_billing: {
+        Args: {
+          p_business_id: string;
+          p_engagement_id: string;
+          p_status: Database["public"]["Enums"]["engagement_status"];
+          p_amount_paid: number;
+          p_invoice_number: string | null;
+        };
+        Returns: Database["public"]["Tables"]["engagements"]["Row"];
+      };
+      save_engagement_task: {
+        Args: {
+          p_business_id: string;
+          p_task_id: string | null;
+          p_engagement_id: string;
+          p_title: string;
+          p_description: string | null;
+          p_assigned_to: string | null;
+          p_priority: Database["public"]["Enums"]["task_priority"];
+          p_status: Database["public"]["Enums"]["task_status"];
+          p_due_date: string | null;
+        };
+        Returns: Database["public"]["Tables"]["engagement_tasks"]["Row"];
+      };
       get_service_dashboard_overview: {
         Args: { p_business_id: string };
         Returns: Json;
@@ -1132,6 +1303,14 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "no_show";
+      engagement_status:
+        | "upcoming"
+        | "active"
+        | "on_hold"
+        | "completed"
+        | "cancelled";
+      task_priority: "low" | "medium" | "high";
+      task_status: "todo" | "in_progress" | "review" | "done";
       business_role: "owner" | "admin" | "member";
       business_type: "retail" | "restaurant" | "services" | "other";
       order_status:
