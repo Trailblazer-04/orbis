@@ -232,6 +232,7 @@ export type Database = {
           deadline: string;
           assigned_to: string | null;
           status: Database["public"]["Enums"]["production_status"];
+          qc_status: "not_applicable" | "pending_inspection" | "passed" | "rework_required" | "rejected";
           materials_consumed: boolean;
           notes: string | null;
           started_at: string | null;
@@ -251,6 +252,7 @@ export type Database = {
           deadline: string;
           assigned_to?: string | null;
           status?: Database["public"]["Enums"]["production_status"];
+          qc_status?: "not_applicable" | "pending_inspection" | "passed" | "rework_required" | "rejected";
           materials_consumed?: boolean;
           notes?: string | null;
           started_at?: string | null;
@@ -270,12 +272,190 @@ export type Database = {
           deadline?: string;
           assigned_to?: string | null;
           status?: Database["public"]["Enums"]["production_status"];
+          qc_status?: "not_applicable" | "pending_inspection" | "passed" | "rework_required" | "rejected";
           materials_consumed?: boolean;
           notes?: string | null;
           started_at?: string | null;
           completed_at?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      quality_inspections: {
+        Row: {
+          id: string;
+          business_id: string;
+          production_order_id: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          inspected_quantity: number;
+          accepted_quantity: number;
+          rejected_quantity: number;
+          decision: "passed" | "rework" | "rejected";
+          defect_notes: string | null;
+          stock_released: boolean;
+          inspected_by: string | null;
+          inspected_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          production_order_id: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          inspected_quantity: number;
+          accepted_quantity: number;
+          rejected_quantity: number;
+          decision: "passed" | "rework" | "rejected";
+          defect_notes?: string | null;
+          stock_released?: boolean;
+          inspected_by?: string | null;
+          inspected_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          production_order_id?: string;
+          product_id?: string;
+          product_name?: string;
+          product_sku?: string;
+          inspected_quantity?: number;
+          accepted_quantity?: number;
+          rejected_quantity?: number;
+          decision?: "passed" | "rework" | "rejected";
+          defect_notes?: string | null;
+          stock_released?: boolean;
+          inspected_by?: string | null;
+          inspected_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      suppliers: {
+        Row: {
+          id: string;
+          business_id: string;
+          name: string;
+          contact_name: string | null;
+          email: string | null;
+          phone: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          name: string;
+          contact_name?: string | null;
+          email?: string | null;
+          phone?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          name?: string;
+          contact_name?: string | null;
+          email?: string | null;
+          phone?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      purchase_orders: {
+        Row: {
+          id: string;
+          business_id: string;
+          po_number: string;
+          supplier_id: string;
+          supplier_name: string;
+          status: Database["public"]["Enums"]["purchase_order_status"];
+          expected_delivery: string | null;
+          total_cost: number;
+          notes: string | null;
+          ordered_at: string | null;
+          received_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          po_number?: string;
+          supplier_id: string;
+          supplier_name: string;
+          status?: Database["public"]["Enums"]["purchase_order_status"];
+          expected_delivery?: string | null;
+          total_cost?: number;
+          notes?: string | null;
+          ordered_at?: string | null;
+          received_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          po_number?: string;
+          supplier_id?: string;
+          supplier_name?: string;
+          status?: Database["public"]["Enums"]["purchase_order_status"];
+          expected_delivery?: string | null;
+          total_cost?: number;
+          notes?: string | null;
+          ordered_at?: string | null;
+          received_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      purchase_order_items: {
+        Row: {
+          id: string;
+          business_id: string;
+          purchase_order_id: string;
+          material_id: string;
+          material_name: string;
+          material_sku: string;
+          quantity: number;
+          unit_cost: number;
+          line_total: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          purchase_order_id: string;
+          material_id: string;
+          material_name: string;
+          material_sku: string;
+          quantity: number;
+          unit_cost: number;
+          line_total?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          purchase_order_id?: string;
+          material_id?: string;
+          material_name?: string;
+          material_sku?: string;
+          quantity?: number;
+          unit_cost?: number;
+          line_total?: number;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -1765,6 +1945,35 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      record_quality_inspection: {
+        Args: {
+          p_business_id: string;
+          p_production_order_id: string;
+          p_accepted_quantity: number;
+          p_rejected_quantity: number;
+          p_decision: string;
+          p_defect_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["quality_inspections"]["Row"];
+      };
+      create_purchase_order: {
+        Args: {
+          p_business_id: string;
+          p_supplier_id: string;
+          p_expected_delivery: string | null;
+          p_notes: string | null;
+          p_items: Json;
+        };
+        Returns: Database["public"]["Tables"]["purchase_orders"]["Row"];
+      };
+      transition_purchase_order: {
+        Args: {
+          p_business_id: string;
+          p_po_id: string;
+          p_next_status: Database["public"]["Enums"]["purchase_order_status"];
+        };
+        Returns: Database["public"]["Tables"]["purchase_orders"]["Row"];
+      };
       create_business: {
         Args: {
           p_name: string;
@@ -2227,6 +2436,7 @@ export type Database = {
       };
     };
     Enums: {
+      purchase_order_status: "draft" | "ordered" | "received" | "cancelled";
       appointment_status:
         | "pending"
         | "confirmed"

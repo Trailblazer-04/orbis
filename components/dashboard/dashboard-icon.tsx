@@ -21,6 +21,8 @@ export type DashboardIconName =
   | "campaign-analytics"
   | "bom"
   | "production"
+  | "quality-control"
+  | "procurement"
   | "team"
   | "settings";
 
@@ -68,6 +70,20 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
     <>
       <path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" />
       <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15ZM5 14l1.1 2.9L9 18l-2.9 1.1L5 22l-1.1-2.9L1 18l2.9-1.1L5 14Z" />
+    </>
+  ),
+  "quality-control": (
+    <>
+      <path d="M9 12l2 2 4-4" />
+      <path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" />
+    </>
+  ),
+  procurement: (
+    <>
+      <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" />
+      <path d="M9 7h6" />
+      <path d="M9 11h6" />
+      <path d="M9 15h4" />
     </>
   ),
   settings: (

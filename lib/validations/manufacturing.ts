@@ -103,3 +103,180 @@ export const manufacturingOverviewMetricsSchema = z.object({
 export type ManufacturingOverviewMetrics = z.infer<
   typeof manufacturingOverviewMetricsSchema
 >;
+
+export const qcDecisionSchema = z.enum(["passed", "rework", "rejected"]);
+export type QcDecision = z.infer<typeof qcDecisionSchema>;
+
+export const qcStatusSchema = z.enum([
+  "not_applicable",
+  "pending_inspection",
+  "passed",
+  "rework_required",
+  "rejected",
+]);
+export type QcStatus = z.infer<typeof qcStatusSchema>;
+
+export const qualityInspectionSchema = z.object({
+  productionOrderId: z.string().uuid("Choose a valid production order."),
+  acceptedQuantity: z
+    .string()
+    .trim()
+    .regex(/^\d{1,7}$/, "Enter a valid accepted quantity.")
+    .transform(Number)
+    .refine(
+      (value) => Number.isInteger(value) && value >= 0 && value <= 1_000_000,
+      "Accepted quantity must be between 0 and 1,000,000.",
+    ),
+  rejectedQuantity: z
+    .string()
+    .trim()
+    .regex(/^\d{1,7}$/, "Enter a valid rejected quantity.")
+    .transform(Number)
+    .refine(
+      (value) => Number.isInteger(value) && value >= 0 && value <= 1_000_000,
+      "Rejected quantity must be between 0 and 1,000,000.",
+    ),
+  decision: qcDecisionSchema,
+  defectNotes: z
+    .string()
+    .trim()
+    .max(1000, "Defect notes must be 1000 characters or fewer.")
+    .transform((value) => value || null),
+});
+
+export interface QualityInspectionRecord {
+  id: string;
+  businessId: string;
+  productionOrderId: string;
+  orderNumber: string;
+  productId: string;
+  productName: string;
+  productSku: string;
+  inspectedQuantity: number;
+  acceptedQuantity: number;
+  rejectedQuantity: number;
+  decision: QcDecision;
+  defectNotes: string | null;
+  stockReleased: boolean;
+  inspectedBy: string | null;
+  inspectorName: string | null;
+  inspectedAt: string;
+  createdAt: string;
+}
+
+export const supplierSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Supplier name must be at least 2 characters.")
+    .max(120, "Supplier name must be 120 characters or fewer."),
+  contactName: z
+    .string()
+    .trim()
+    .max(120, "Contact name must be 120 characters or fewer.")
+    .transform((value) => value || null),
+  email: z
+    .string()
+    .trim()
+    .max(160, "Email must be 160 characters or fewer.")
+    .transform((value) => value || null)
+    .refine(
+      (value) => value === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      "Enter a valid email address.",
+    ),
+  phone: z
+    .string()
+    .trim()
+    .max(40, "Phone must be 40 characters or fewer.")
+    .transform((value) => value || null),
+  notes: z
+    .string()
+    .trim()
+    .max(1000, "Notes must be 1000 characters or fewer.")
+    .transform((value) => value || null),
+});
+
+export interface SupplierRecord {
+  id: string;
+  businessId: string;
+  name: string;
+  contactName: string | null;
+  email: string | null;
+  phone: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const purchaseOrderStatusSchema = z.enum([
+  "draft",
+  "ordered",
+  "received",
+  "cancelled",
+]);
+export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatusSchema>;
+
+export const purchaseOrderItemInputSchema = z.object({
+  productId: z.string().uuid("Choose a raw material."),
+  quantity: z
+    .string()
+    .trim()
+    .regex(/^\d{1,7}$/, "Enter a valid quantity.")
+    .transform(Number)
+    .refine(
+      (value) => Number.isInteger(value) && value >= 1 && value <= 1_000_000,
+      "Quantity must be between 1 and 1,000,000.",
+    ),
+  unitCost: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter a valid unit cost.")
+    .transform(Number)
+    .refine((value) => Number.isFinite(value) && value >= 0, "Unit cost cannot be negative."),
+});
+
+export const createPurchaseOrderSchema = z.object({
+  supplierId: z.string().uuid("Choose a supplier."),
+  expectedDelivery: z
+    .string()
+    .trim()
+    .transform((value) => value || null)
+    .refine(
+      (value) => value === null || /^\d{4}-\d{2}-\d{2}$/.test(value),
+      "Choose a valid expected delivery date.",
+    ),
+  notes: z
+    .string()
+    .trim()
+    .max(1000, "Notes must be 1000 characters or fewer.")
+    .transform((value) => value || null),
+  items: z.array(purchaseOrderItemInputSchema).min(1, "Add at least one item."),
+});
+
+export interface PurchaseOrderItemRecord {
+  id: string;
+  purchaseOrderId: string;
+  productId: string;
+  productName: string;
+  productSku: string;
+  quantity: number;
+  unitCost: number;
+  lineTotal: number;
+}
+
+export interface PurchaseOrderRecord {
+  id: string;
+  businessId: string;
+  poNumber: string;
+  supplierId: string;
+  supplierName: string;
+  status: PurchaseOrderStatus;
+  expectedDelivery: string | null;
+  totalAmount: number;
+  notes: string | null;
+  orderedAt: string | null;
+  receivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: PurchaseOrderItemRecord[];
+}
