@@ -367,6 +367,228 @@ export type Database = {
           },
         ];
       };
+      business_insight_reports: {
+        Row: {
+          id: string;
+          business_id: string;
+          created_by: string | null;
+          ai_provider: "rules" | "gemini" | "groq";
+          insight_count: number;
+          priority_order: Json;
+          scheduled_for: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          created_by?: string | null;
+          ai_provider?: "rules" | "gemini" | "groq";
+          insight_count?: number;
+          priority_order?: Json;
+          scheduled_for?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          created_by?: string | null;
+          ai_provider?: "rules" | "gemini" | "groq";
+          insight_count?: number;
+          priority_order?: Json;
+          scheduled_for?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_insight_reports_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "business_insight_reports_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      business_insights: {
+        Row: {
+          id: string;
+          business_id: string;
+          report_id: string;
+          kind:
+            | "low_stock"
+            | "sales_decline"
+            | "sales_growth"
+            | "best_seller"
+            | "inactive_customers";
+          priority: "high" | "medium" | "positive";
+          priority_rank: number;
+          title: string;
+          finding: string;
+          evidence: Json;
+          recommendation: string;
+          action_type:
+            | "receive_stock"
+            | "review_inventory"
+            | "review_orders"
+            | "review_products"
+            | "review_customers";
+          action_title: string;
+          action_payload: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          report_id: string;
+          kind:
+            | "low_stock"
+            | "sales_decline"
+            | "sales_growth"
+            | "best_seller"
+            | "inactive_customers";
+          priority: "high" | "medium" | "positive";
+          priority_rank?: number;
+          title: string;
+          finding: string;
+          evidence: Json;
+          recommendation: string;
+          action_type:
+            | "receive_stock"
+            | "review_inventory"
+            | "review_orders"
+            | "review_products"
+            | "review_customers";
+          action_title: string;
+          action_payload?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          report_id?: string;
+          kind?:
+            | "low_stock"
+            | "sales_decline"
+            | "sales_growth"
+            | "best_seller"
+            | "inactive_customers";
+          priority?: "high" | "medium" | "positive";
+          priority_rank?: number;
+          title?: string;
+          finding?: string;
+          evidence?: Json;
+          recommendation?: string;
+          action_type?:
+            | "receive_stock"
+            | "review_inventory"
+            | "review_orders"
+            | "review_products"
+            | "review_customers";
+          action_title?: string;
+          action_payload?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_insights_business_report_fkey";
+            columns: ["business_id", "report_id"];
+            isOneToOne: false;
+            referencedRelation: "business_insight_reports";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      business_insight_actions: {
+        Row: {
+          id: string;
+          business_id: string;
+          insight_id: string;
+          action_type:
+            | "receive_stock"
+            | "review_inventory"
+            | "review_orders"
+            | "review_products"
+            | "review_customers";
+          title: string;
+          reason: string;
+          payload: Json;
+          status: "pending" | "approved" | "rejected";
+          created_by: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          applied_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          insight_id: string;
+          action_type:
+            | "receive_stock"
+            | "review_inventory"
+            | "review_orders"
+            | "review_products"
+            | "review_customers";
+          title: string;
+          reason: string;
+          payload?: Json;
+          status?: "pending" | "approved" | "rejected";
+          created_by?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          applied_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          insight_id?: string;
+          action_type?:
+            | "receive_stock"
+            | "review_inventory"
+            | "review_orders"
+            | "review_products"
+            | "review_customers";
+          title?: string;
+          reason?: string;
+          payload?: Json;
+          status?: "pending" | "approved" | "rejected";
+          created_by?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          applied_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_insight_actions_business_insight_fkey";
+            columns: ["business_id", "insight_id"];
+            isOneToOne: false;
+            referencedRelation: "business_insights";
+            referencedColumns: ["business_id", "id"];
+          },
+          {
+            foreignKeyName: "business_insight_actions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "business_insight_actions_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_members: {
         Row: {
           business_id: string;
@@ -456,6 +678,31 @@ export type Database = {
       get_business_assistant_context: {
         Args: { p_business_id: string };
         Returns: Json;
+      };
+      get_business_dashboard_overview: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      generate_business_insight_report: {
+        Args: { p_business_id: string; p_scheduled_for?: string | null };
+        Returns: Json;
+      };
+      prioritize_business_insights: {
+        Args: {
+          p_business_id: string;
+          p_report_id: string;
+          p_ordered_insight_ids: string[];
+          p_provider: string;
+        };
+        Returns: boolean;
+      };
+      decide_business_insight_action: {
+        Args: {
+          p_business_id: string;
+          p_action_id: string;
+          p_decision: string;
+        };
+        Returns: Database["public"]["Tables"]["business_insight_actions"]["Row"];
       };
     };
     Enums: {

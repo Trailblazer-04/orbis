@@ -6,6 +6,7 @@ export type DashboardIconName =
   | "products"
   | "inventory"
   | "orders"
+  | "insights"
   | "command-center"
   | "settings";
 
@@ -41,6 +42,12 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
     <>
       <path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8v-17Z" />
       <path d="M9 8h6M9 12h6M9 16h3" />
+    </>
+  ),
+  insights: (
+    <>
+      <path d="M4 19.5h16M6.5 16V11M12 16V6M17.5 16v-3" />
+      <path d="m5 8 5-3 5 4 4-4" />
     </>
   ),
   "command-center": (

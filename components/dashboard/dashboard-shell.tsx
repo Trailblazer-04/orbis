@@ -19,6 +19,7 @@ const navigationItems: {
   { href: "/dashboard/products", label: "Products", icon: "products" },
   { href: "/dashboard/inventory", label: "Inventory", icon: "inventory" },
   { href: "/dashboard/orders", label: "Orders", icon: "orders" },
+  { href: "/dashboard/insights", label: "Insights & Actions", icon: "insights" },
   {
     href: "/dashboard/command-center",
     label: "AI Command Center",
