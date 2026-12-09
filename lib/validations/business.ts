@@ -29,3 +29,25 @@ export type BusinessOnboardingResult = {
   message?: string;
   fieldErrors?: Partial<Record<BusinessOnboardingField, string>>;
 };
+
+export const businessSettingsSchema = z.object({
+  name: businessOnboardingSchema.shape.name,
+  description: businessOnboardingSchema.shape.description,
+});
+
+export type BusinessSettingsField = "name" | "description";
+
+export type BusinessSettingsResult =
+  | {
+      success: true;
+      message: string;
+      business: {
+        name: string;
+        description: string | null;
+      };
+    }
+  | {
+      success: false;
+      message?: string;
+      fieldErrors?: Partial<Record<BusinessSettingsField, string>>;
+    };

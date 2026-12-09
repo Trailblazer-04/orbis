@@ -102,6 +102,34 @@ export function DashboardShell({
               <span>Manage modules</span>
             </Link>
           )}
+          <Link
+            aria-current={
+              pathname.startsWith("/dashboard/team") ? "page" : undefined
+            }
+            className={`dashboard-nav-link${pathname.startsWith("/dashboard/team") ? " is-active" : ""}`}
+            href="/dashboard/team"
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <DashboardIcon
+              className="dashboard-nav-icon"
+              name="team"
+            />
+            <span>Team</span>
+          </Link>
+          <Link
+            aria-current={
+              pathname.startsWith("/dashboard/settings") ? "page" : undefined
+            }
+            className={`dashboard-nav-link${pathname.startsWith("/dashboard/settings") ? " is-active" : ""}`}
+            href="/dashboard/settings"
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <DashboardIcon
+              className="dashboard-nav-icon"
+              name="settings"
+            />
+            <span>Settings</span>
+          </Link>
         </nav>
 
         <div className="dashboard-sidebar-footer">

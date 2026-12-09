@@ -9,6 +9,7 @@ import { authEmailSchema } from "@/lib/validations/auth";
 type AuthFormProps = {
   mode: "login" | "signup";
   initialErrorMessage?: string;
+  redirectTo?: string;
 };
 
 function getAuthErrorMessage(error: unknown) {
@@ -33,6 +34,7 @@ function getAuthErrorMessage(error: unknown) {
 export function AuthForm({
   mode,
   initialErrorMessage = "",
+  redirectTo = "/dashboard",
 }: AuthFormProps) {
   const router = useRouter();
   const isSignup = mode === "signup";
@@ -83,7 +85,7 @@ export function AuthForm({
           password,
           options: {
             data: { full_name: fullName },
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
           },
         });
 
@@ -92,7 +94,7 @@ export function AuthForm({
         }
 
         if (data.session) {
-          router.replace("/dashboard");
+          router.replace(redirectTo);
           router.refresh();
           return;
         }
@@ -110,7 +112,7 @@ export function AuthForm({
           throw error;
         }
 
-        router.replace("/dashboard");
+        router.replace(redirectTo);
         router.refresh();
       }
     } catch (error) {

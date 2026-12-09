@@ -165,6 +165,73 @@ export type Database = {
           },
         ];
       };
+      business_invitations: {
+        Row: {
+          id: string;
+          business_id: string;
+          email: string;
+          role: Database["public"]["Enums"]["business_role"];
+          token: string;
+          status: "pending" | "accepted" | "revoked";
+          invited_by: string | null;
+          accepted_by: string | null;
+          accepted_at: string | null;
+          expires_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          email: string;
+          role?: Database["public"]["Enums"]["business_role"];
+          token?: string;
+          status?: "pending" | "accepted" | "revoked";
+          invited_by?: string | null;
+          accepted_by?: string | null;
+          accepted_at?: string | null;
+          expires_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          email?: string;
+          role?: Database["public"]["Enums"]["business_role"];
+          token?: string;
+          status?: "pending" | "accepted" | "revoked";
+          invited_by?: string | null;
+          accepted_by?: string | null;
+          accepted_at?: string | null;
+          expires_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_invitations_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "business_invitations_invited_by_fkey";
+            columns: ["invited_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "business_invitations_accepted_by_fkey";
+            columns: ["accepted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_modules: {
         Row: {
           business_id: string;
@@ -772,6 +839,36 @@ export type Database = {
           p_industry_key: string;
           p_description: string | null;
         };
+        Returns: string;
+      };
+      delete_business: {
+        Args: { p_business_id: string };
+        Returns: boolean;
+      };
+      get_business_team_members: {
+        Args: { p_business_id: string };
+        Returns: {
+          user_id: string;
+          full_name: string | null;
+          email: string | null;
+          role: Database["public"]["Enums"]["business_role"];
+          joined_at: string;
+        }[];
+      };
+      get_business_invitation_preview: {
+        Args: { p_token: string };
+        Returns: {
+          invitation_id: string;
+          business_id: string;
+          business_name: string;
+          email: string;
+          role: Database["public"]["Enums"]["business_role"];
+          status: string;
+          expires_at: string;
+        }[];
+      };
+      accept_business_invitation: {
+        Args: { p_token: string };
         Returns: string;
       };
       set_business_module_enabled: {
