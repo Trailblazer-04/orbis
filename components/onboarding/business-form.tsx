@@ -15,7 +15,11 @@ const businessTypeLabels: Record<(typeof businessTypes)[number], string> = {
   other: "Other",
 };
 
-export function BusinessForm() {
+export function BusinessForm({
+  submitLabel = "Continue",
+}: {
+  submitLabel?: string;
+}) {
   const router = useRouter();
   const submissionInProgress = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -148,7 +152,7 @@ export function BusinessForm() {
         disabled={isSubmitting}
         type="submit"
       >
-        {isSubmitting ? "Creating your business..." : "Continue"}
+        {isSubmitting ? "Creating your business..." : submitLabel}
       </button>
     </form>
   );

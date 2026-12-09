@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveBusinessContext } from "@/lib/business-workspace";
 import {
   productIdSchema,
   productSchema,
@@ -11,40 +11,31 @@ import {
 } from "@/lib/validations/product";
 
 async function getProductManager() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const context = await getActiveBusinessContext();
+  if (context.status === "unauthenticated") {
     return {
       error: "Your session has expired. Sign in again to manage products.",
     } as const;
   }
-
-  const { data: membership, error: membershipError } = await supabase
-    .from("business_members")
-    .select("business_id, role")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
-    .order("business_id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
-    return { error: membershipError.message } as const;
-  }
-  if (!membership) {
+  if (context.status === "no-business") {
     return { error: "You need a business workspace to manage products." } as const;
   }
-  if (membership.role !== "owner" && membership.role !== "admin") {
+  if (context.status === "error") {
+    return { error: context.error.message } as const;
+  }
+  if (
+    context.membership.role !== "owner" &&
+    context.membership.role !== "admin"
+  ) {
     return {
       error: "Only business owners and admins can manage products.",
     } as const;
   }
 
-  return { supabase, businessId: membership.business_id } as const;
+  return {
+    supabase: context.supabase,
+    businessId: context.businessId,
+  } as const;
 }
 
 function parseProduct(formData: FormData) {

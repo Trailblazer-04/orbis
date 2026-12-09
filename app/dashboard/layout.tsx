@@ -1,57 +1,64 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  const context = await getActiveBusinessContext();
+  if (context.status === "unauthenticated") {
     redirect("/login");
   }
-
-  const { data: membership, error } = await supabase
-    .from("business_members")
-    .select("business_id")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
-    .order("business_id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    throw error;
-  }
-
-  if (!membership) {
+  if (context.status === "no-business") {
     redirect("/onboarding");
   }
-
-  const { data: business, error: businessError } = await supabase
-    .from("businesses")
-    .select("name")
-    .eq("id", membership.business_id)
-    .single();
-
-  if (businessError) {
-    throw businessError;
+  if (context.status === "error") {
+    throw context.error;
   }
 
-  const fullName = user.user_metadata.full_name;
+  const businessIds = context.memberships.map(
+    (membership) => membership.business_id,
+  );
+  const { data: businesses, error: businessesError } = await context.supabase
+    .from("businesses")
+    .select("id, name")
+    .in("id", businessIds);
+
+  if (businessesError) {
+    throw businessesError;
+  }
+
+  const businessById = new Map(
+    businesses.map((business) => [business.id, business.name]),
+  );
+  const activeBusinessName = businessById.get(context.businessId);
+  if (!activeBusinessName) {
+    throw new Error("The selected business workspace could not be loaded.");
+  }
+
+  const workspaces = context.memberships.flatMap((membership) => {
+    const name = businessById.get(membership.business_id);
+    return name
+      ? [{ id: membership.business_id, name }]
+      : [];
+  });
+
+  const fullName = context.user.user_metadata.full_name;
   const userName =
     typeof fullName === "string" && fullName.trim()
       ? fullName.trim()
-      : user.email?.split("@")[0] || "there";
+      : context.user.email?.split("@")[0] || "there";
 
   return (
-    <DashboardShell businessName={business.name} userName={userName}>
+    <DashboardShell
+      activeBusinessId={context.businessId}
+      businessName={activeBusinessName}
+      userName={userName}
+      workspaces={workspaces}
+    >
       {children}
     </DashboardShell>
   );

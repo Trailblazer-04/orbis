@@ -8,6 +8,7 @@ import {
   DashboardIcon,
   type DashboardIconName,
 } from "@/components/dashboard/dashboard-icon";
+import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
 
 const navigationItems: {
   href: string;
@@ -29,14 +30,18 @@ const navigationItems: {
 ];
 
 type DashboardShellProps = {
+  activeBusinessId: string;
   businessName: string;
   userName: string;
+  workspaces: { id: string; name: string }[];
   children: ReactNode;
 };
 
 export function DashboardShell({
+  activeBusinessId,
   businessName,
   userName,
+  workspaces,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
@@ -65,7 +70,10 @@ export function DashboardShell({
           <span>Orbis</span>
         </Link>
 
-        <div className="sidebar-business-label">BUSINESS WORKSPACE</div>
+        <WorkspaceSwitcher
+          activeBusinessId={activeBusinessId}
+          workspaces={workspaces}
+        />
         <nav aria-label="Main navigation" className="dashboard-nav">
           {navigationItems.map((item) => {
             const isActive =

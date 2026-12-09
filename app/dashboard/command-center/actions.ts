@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveBusinessContext } from "@/lib/business-workspace";
 import { getAssistantAnswer } from "@/lib/assistant/provider";
 
 const assistantRequestSchema = z.object({
@@ -31,41 +31,26 @@ export async function askBusinessAssistant(
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const context = await getActiveBusinessContext();
+  if (context.status === "unauthenticated") {
     return {
       success: false,
       message: "Your session has expired. Sign in again to continue.",
     };
   }
-
-  const { data: membership, error: membershipError } = await supabase
-    .from("business_members")
-    .select("business_id")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
-    .order("business_id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError || !membership) {
+  if (context.status !== "ready") {
     return {
       success: false,
       message: "We couldn't find your business workspace. Refresh and try again.",
     };
   }
 
-  const { data: context, error: contextError } = await supabase.rpc(
+  const { data: assistantContext, error: contextError } = await context.supabase.rpc(
     "get_business_assistant_context",
-    { p_business_id: membership.business_id },
+    { p_business_id: context.businessId },
   );
 
-  if (contextError || !context) {
+  if (contextError || !assistantContext) {
     return {
       success: false,
       message: "We couldn't retrieve your business data. Please try again.",
@@ -73,7 +58,7 @@ export async function askBusinessAssistant(
   }
 
   return getAssistantAnswer({
-    context,
+    context: assistantContext,
     history: parsed.data.history,
     question: parsed.data.question,
   });

@@ -4,45 +4,24 @@ import {
   DashboardOverviewError,
 } from "@/components/dashboard/dashboard-overview";
 import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-overview";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError) {
-    console.error("[Overview] Could not verify the current user.", {
-      code: userError.code,
-    });
-    return <DashboardOverviewError />;
-  }
-  if (!user) {
+  const context = await getActiveBusinessContext();
+  if (context.status === "unauthenticated") {
     redirect("/login");
   }
-
-  const { data: membership, error: membershipError } = await supabase
-    .from("business_members")
-    .select("business_id")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
-    .order("business_id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
+  if (context.status === "no-business") {
+    redirect("/onboarding");
+  }
+  if (context.status === "error") {
     console.error("[Overview] Business membership lookup failed.", {
-      code: membershipError.code,
+      code: context.error.code,
     });
     return <DashboardOverviewError />;
   }
-  if (!membership) {
-    redirect("/onboarding");
-  }
 
-  const businessId = membership.business_id;
+  const { supabase, businessId } = context;
   const [metricsResult, ordersResult, customersResult, movementsResult] =
     await Promise.all([
       supabase.rpc("get_business_dashboard_overview", {

@@ -10,45 +10,30 @@ import {
   insightDecisionSchema,
   type InsightActionResult,
 } from "@/lib/validations/insight";
-import { createClient } from "@/lib/supabase/server";
+import { getActiveBusinessContext } from "@/lib/business-workspace";
 
 async function getInsightManager(ownerOnly = false) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const context = await getActiveBusinessContext();
+  if (context.status === "unauthenticated") {
     return {
       error: "Your session has expired. Sign in again to manage business insights.",
     } as const;
   }
-
-  const { data: membership, error: membershipError } = await supabase
-    .from("business_members")
-    .select("business_id, role")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true })
-    .order("business_id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
+  if (context.status === "error") {
     return { error: "Your business membership could not be verified." } as const;
   }
-  if (!membership) {
+  if (context.status === "no-business") {
     return { error: "You need a business workspace to view insights." } as const;
   }
-  if (ownerOnly && membership.role !== "owner") {
+  if (ownerOnly && context.membership.role !== "owner") {
     return {
       error: "Only the business owner can approve or reject suggested actions.",
     } as const;
   }
   if (
     !ownerOnly &&
-    membership.role !== "owner" &&
-    membership.role !== "admin"
+    context.membership.role !== "owner" &&
+    context.membership.role !== "admin"
   ) {
     return {
       error: "Only business owners and admins can generate insights.",
@@ -56,8 +41,8 @@ async function getInsightManager(ownerOnly = false) {
   }
 
   return {
-    supabase,
-    businessId: membership.business_id,
+    supabase: context.supabase,
+    businessId: context.businessId,
   } as const;
 }
 

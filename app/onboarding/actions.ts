@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { ACTIVE_BUSINESS_COOKIE } from "@/lib/business-workspace";
 import {
   businessOnboardingSchema,
   type BusinessOnboardingResult,
@@ -40,30 +42,29 @@ export async function createBusinessAction(
     };
   }
 
-  const { data: existingMembership, error: membershipError } = await supabase
-    .from("business_members")
-    .select("business_id")
-    .eq("user_id", user.id)
-    .limit(1)
-    .maybeSingle();
-
-  if (membershipError) {
-    return { success: false, message: membershipError.message };
-  }
-
-  if (existingMembership) {
-    return { success: true };
-  }
-
-  const { error: insertError } = await supabase.from("businesses").insert({
-    name: parsed.data.name,
-    business_type: parsed.data.businessType,
-    description: parsed.data.description,
-  });
+  const { data: business, error: insertError } = await supabase
+    .from("businesses")
+    .insert({
+      name: parsed.data.name,
+      business_type: parsed.data.businessType,
+      description: parsed.data.description,
+      created_by: user.id,
+    })
+    .select("id")
+    .single();
 
   if (insertError) {
     return { success: false, message: insertError.message };
   }
+
+  const cookieStore = await cookies();
+  cookieStore.set(ACTIVE_BUSINESS_COOKIE, business.id, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
 
   return { success: true };
 }

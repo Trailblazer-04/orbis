@@ -443,11 +443,67 @@ a:hover {
 }
 
 .sidebar-business-label {
-  margin: 42px 10px 13px;
+  display: block;
+  margin: 0 0 10px;
   color: #91aa9b;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.13em;
+}
+
+.workspace-switcher {
+  display: grid;
+  gap: 8px;
+  margin: 36px 5px 22px;
+}
+
+.workspace-switcher select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 8px;
+  background: #204837;
+  color: #f2f7f3;
+  font: inherit;
+  font-size: 12px;
+}
+
+.workspace-switcher select:focus-visible {
+  outline: 2px solid #9bcba6;
+  outline-offset: 2px;
+}
+
+.workspace-switcher select:disabled {
+  opacity: 0.7;
+}
+
+.workspace-switcher-error {
+  margin: 0;
+  color: #ffc9c3;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.workspace-create-link {
+  width: fit-content;
+  color: #c9dfce;
+  font-size: 11px;
+}
+
+.workspace-create-link:hover {
+  color: #fff;
+}
+
+.workspace-create-content {
+  margin-top: 40px;
+}
+
+.workspace-create-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #49765d;
+  font-size: 13px;
 }
 
 .dashboard-nav {
