@@ -177,7 +177,8 @@ export function isModuleAvailable(
       enabledModuleKeys.has("services") &&
       enabledModuleKeys.has("appointments");
     const hasConsulting = enabledModuleKeys.has("engagements");
-    return hasRetail || hasServices || hasConsulting;
+    const hasAgency = enabledModuleKeys.has("campaigns");
+    return hasRetail || hasServices || hasConsulting || hasAgency;
   }
 
   return true;

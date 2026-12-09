@@ -50,6 +50,14 @@ const actionLinks: Record<
     label: "Review engagements",
   },
   review_tasks: { href: "/dashboard/tasks", label: "Review tasks" },
+  review_campaigns: {
+    href: "/dashboard/campaigns",
+    label: "Review campaigns",
+  },
+  review_campaign_tasks: {
+    href: "/dashboard/campaign-tasks",
+    label: "Review campaign tasks",
+  },
 };
 
 function formatDate(value: string) {
