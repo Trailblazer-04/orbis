@@ -165,6 +165,153 @@ export type Database = {
           },
         ];
       };
+      bill_of_materials: {
+        Row: {
+          id: string;
+          business_id: string;
+          product_id: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          product_id: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          product_id?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      bom_items: {
+        Row: {
+          id: string;
+          business_id: string;
+          bom_id: string;
+          material_id: string;
+          quantity_per_unit: number;
+          unit_label: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          bom_id: string;
+          material_id: string;
+          quantity_per_unit: number;
+          unit_label?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          bom_id?: string;
+          material_id?: string;
+          quantity_per_unit?: number;
+          unit_label?: string;
+        };
+        Relationships: [];
+      };
+      production_orders: {
+        Row: {
+          id: string;
+          business_id: string;
+          order_number: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          quantity_to_produce: number;
+          quantity_produced: number;
+          deadline: string;
+          assigned_to: string | null;
+          status: Database["public"]["Enums"]["production_status"];
+          materials_consumed: boolean;
+          notes: string | null;
+          started_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          order_number?: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          quantity_to_produce: number;
+          quantity_produced?: number;
+          deadline: string;
+          assigned_to?: string | null;
+          status?: Database["public"]["Enums"]["production_status"];
+          materials_consumed?: boolean;
+          notes?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          order_number?: string;
+          product_id?: string;
+          product_name?: string;
+          product_sku?: string;
+          quantity_to_produce?: number;
+          quantity_produced?: number;
+          deadline?: string;
+          assigned_to?: string | null;
+          status?: Database["public"]["Enums"]["production_status"];
+          materials_consumed?: boolean;
+          notes?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      production_order_materials: {
+        Row: {
+          id: string;
+          business_id: string;
+          production_order_id: string;
+          material_id: string;
+          material_name: string;
+          material_sku: string;
+          quantity_required: number;
+          quantity_consumed: number;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          production_order_id: string;
+          material_id: string;
+          material_name: string;
+          material_sku: string;
+          quantity_required: number;
+          quantity_consumed?: number;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          production_order_id?: string;
+          material_id?: string;
+          material_name?: string;
+          material_sku?: string;
+          quantity_required?: number;
+          quantity_consumed?: number;
+        };
+        Relationships: [];
+      };
       campaign_channel_metrics: {
         Row: {
           id: string;
@@ -1112,6 +1259,7 @@ export type Database = {
           available_stock: number;
           low_stock_threshold: number;
           is_active: boolean;
+          item_type: "finished_good" | "raw_material" | "component";
           created_at: string;
           updated_at: string;
         };
@@ -1127,6 +1275,7 @@ export type Database = {
           available_stock?: number;
           low_stock_threshold?: number;
           is_active?: boolean;
+          item_type?: "finished_good" | "raw_material" | "component";
           created_at?: string;
           updated_at?: string;
         };
@@ -1142,6 +1291,7 @@ export type Database = {
           available_stock?: number;
           low_stock_threshold?: number;
           is_active?: boolean;
+          item_type?: "finished_good" | "raw_material" | "component";
           created_at?: string;
           updated_at?: string;
         };
@@ -1737,6 +1887,42 @@ export type Database = {
         };
         Returns: boolean;
       };
+      save_bill_of_materials: {
+        Args: {
+          p_business_id: string;
+          p_product_id: string;
+          p_notes: string | null;
+          p_items: Json;
+        };
+        Returns: Database["public"]["Tables"]["bill_of_materials"]["Row"];
+      };
+      create_production_order: {
+        Args: {
+          p_business_id: string;
+          p_product_id: string;
+          p_quantity: number;
+          p_deadline: string;
+          p_assigned_to: string | null;
+          p_notes: string | null;
+        };
+        Returns: Database["public"]["Tables"]["production_orders"]["Row"];
+      };
+      transition_production_order: {
+        Args: {
+          p_business_id: string;
+          p_order_id: string;
+          p_next_status: Database["public"]["Enums"]["production_status"];
+        };
+        Returns: Database["public"]["Tables"]["production_orders"]["Row"];
+      };
+      get_manufacturing_dashboard_overview: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
+      get_manufacturing_assistant_context: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
       save_content_post: {
         Args: {
           p_business_id: string;
@@ -2092,6 +2278,7 @@ export type Database = {
         | "delivered"
         | "cancelled";
       payment_status: "paid" | "unpaid" | "partially_paid";
+      production_status: "planned" | "in_progress" | "completed" | "cancelled";
     };
     CompositeTypes: Record<string, never>;
   };

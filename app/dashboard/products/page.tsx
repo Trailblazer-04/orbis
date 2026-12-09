@@ -23,12 +23,15 @@ export default async function ProductsPage() {
     .eq("business_id", context.businessId)
     .order("created_at", { ascending: false });
 
+  const isManufacturingBusiness = new Set(context.enabledModuleKeys).has("bom");
+
   return (
     <ProductManagement
       canManage={
         context.membership.role === "owner" ||
         context.membership.role === "admin"
       }
+      isManufacturingBusiness={isManufacturingBusiness}
       loadError={error?.message ?? null}
       products={data ?? []}
     />

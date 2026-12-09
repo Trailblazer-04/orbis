@@ -55,6 +55,10 @@ export const productSchema = z.object({
   availableStock: stockSchema,
   lowStockThreshold: stockSchema,
   isActive: z.boolean(),
+  itemType: z
+    .enum(["finished_good", "raw_material", "component"])
+    .optional()
+    .default("finished_good"),
 });
 
 export const productIdSchema = z.uuid("Invalid product.");

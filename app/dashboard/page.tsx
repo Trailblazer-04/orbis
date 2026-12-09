@@ -5,9 +5,11 @@ import {
   DashboardOverview,
   DashboardOverviewError,
 } from "@/components/dashboard/dashboard-overview";
+import { ManufacturingOverview } from "@/components/dashboard/manufacturing-overview";
 import { ServiceOverview } from "@/components/dashboard/service-overview";
 import { agencyOverviewMetricsSchema } from "@/lib/validations/agency";
 import { consultingOverviewMetricsSchema } from "@/lib/validations/consulting";
+import { manufacturingOverviewMetricsSchema } from "@/lib/validations/manufacturing";
 import { serviceOverviewMetricsSchema } from "@/lib/validations/appointment";
 import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-overview";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
@@ -32,6 +34,34 @@ export default async function DashboardPage() {
 
   const { supabase, businessId } = context;
   const enabledModules = new Set(context.enabledModuleKeys);
+  const isManufacturingOverview =
+    enabledModules.has("production") && !enabledModules.has("orders");
+
+  if (isManufacturingOverview) {
+    const mfgResult = await supabase.rpc("get_manufacturing_dashboard_overview", {
+      p_business_id: businessId,
+    });
+
+    const parsedMfg = manufacturingOverviewMetricsSchema.safeParse(
+      mfgResult.data,
+    );
+    if (mfgResult.error || !parsedMfg.success) {
+      console.error("[Overview] Manufacturing overview lookup failed.", {
+        mfgCode: mfgResult.error?.code,
+        invalidMetrics: !parsedMfg.success,
+      });
+      return <DashboardOverviewError />;
+    }
+
+    return (
+      <ManufacturingOverview
+        asOfDate={new Date().toISOString().slice(0, 10)}
+        enabledModuleKeys={context.enabledModuleKeys}
+        metrics={parsedMfg.data}
+      />
+    );
+  }
+
   const isAgencyOverview =
     enabledModules.has("campaigns") && !enabledModules.has("orders");
 

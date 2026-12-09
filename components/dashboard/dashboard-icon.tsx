@@ -19,6 +19,8 @@ export type DashboardIconName =
   | "deliverables"
   | "content-calendar"
   | "campaign-analytics"
+  | "bom"
+  | "production"
   | "team"
   | "settings";
 
@@ -146,6 +148,18 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
   "campaign-analytics": (
     <>
       <path d="M4 19.5h16M7 16v-5M12 16V8M17 16v-8" />
+    </>
+  ),
+  bom: (
+    <>
+      <path d="M5 4.5h14v15H5z" />
+      <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" />
+    </>
+  ),
+  production: (
+    <>
+      <path d="M3 20V10l5 3V10l5 3V7h8v13H3Z" />
+      <path d="M16 12h2M16 15.5h2" />
     </>
   ),
 };

@@ -52,6 +52,7 @@ function parseProduct(formData: FormData) {
     availableStock: formData.get("availableStock"),
     lowStockThreshold: formData.get("lowStockThreshold"),
     isActive: formData.get("isActive") === "on",
+    itemType: formData.get("itemType") || "finished_good",
   });
 }
 
@@ -111,6 +112,7 @@ function productValues(input: ProductInput) {
     available_stock: input.availableStock,
     low_stock_threshold: input.lowStockThreshold,
     is_active: input.isActive,
+    item_type: input.itemType,
   };
 }
 

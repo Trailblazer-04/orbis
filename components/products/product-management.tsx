@@ -62,10 +62,12 @@ function formatPriceInput(value: number) {
 export function ProductManagement({
   products: initialProducts,
   canManage,
+  isManufacturingBusiness = false,
   loadError,
 }: {
   products: Product[];
   canManage: boolean;
+  isManufacturingBusiness?: boolean;
   loadError: string | null;
 }) {
   const [products, setProducts] = useState(initialProducts);
@@ -431,6 +433,7 @@ export function ProductManagement({
         <ProductDialog
           canManage={canManage}
           dialog={dialog}
+          isManufacturingBusiness={isManufacturingBusiness}
           onClose={() => setDialog(null)}
           onDeleted={handleDeleted}
           onEdit={(product) => setDialog({ mode: "edit", product })}
@@ -472,6 +475,7 @@ function SummaryCard({
 function ProductDialog({
   dialog,
   canManage,
+  isManufacturingBusiness,
   onClose,
   onSaved,
   onDeleted,
@@ -479,6 +483,7 @@ function ProductDialog({
 }: {
   dialog: Exclude<ProductDialog, null>;
   canManage: boolean;
+  isManufacturingBusiness: boolean;
   onClose: () => void;
   onSaved: (product: Product) => void;
   onDeleted: (product: Product) => void;
@@ -715,6 +720,21 @@ function ProductDialog({
                   <span className="field-error">{fieldErrors.sku}</span>
                 )}
               </div>
+
+              {isManufacturingBusiness && (
+                <div className="form-field">
+                  <label htmlFor="product-item-type">Item type</label>
+                  <select
+                    defaultValue={product?.item_type ?? "finished_good"}
+                    id="product-item-type"
+                    name="itemType"
+                  >
+                    <option value="finished_good">Finished Good</option>
+                    <option value="raw_material">Raw Material</option>
+                    <option value="component">Component</option>
+                  </select>
+                </div>
+              )}
 
               <div className="form-field">
                 <label htmlFor="product-category">Category</label>
