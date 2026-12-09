@@ -147,6 +147,7 @@ export async function createProduct(
   }
 
   revalidatePath("/dashboard/products");
+  revalidatePath("/dashboard/inventory");
   return { success: true, product: data };
 }
 
@@ -188,6 +189,7 @@ export async function updateProduct(
   }
 
   revalidatePath("/dashboard/products");
+  revalidatePath("/dashboard/inventory");
   return { success: true, product: data };
 }
 
@@ -223,5 +225,6 @@ export async function deleteProduct(
   }
 
   revalidatePath("/dashboard/products");
+  revalidatePath("/dashboard/inventory");
   return { success: true };
 }

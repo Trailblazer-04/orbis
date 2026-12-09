@@ -18,16 +18,6 @@ const sections: Record<
     description: "Keep your products and services organized in one place.",
     icon: "products",
   },
-  inventory: {
-    title: "Inventory",
-    description: "Stay on top of stock levels as your business grows.",
-    icon: "inventory",
-  },
-  orders: {
-    title: "Orders",
-    description: "Follow orders from checkout through fulfillment.",
-    icon: "orders",
-  },
   "command-center": {
     title: "AI Command Center",
     description: "Get ready to ask questions and take action with AI.",

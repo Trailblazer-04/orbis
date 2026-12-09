@@ -168,6 +168,205 @@ export type Database = {
           },
         ];
       };
+      orders: {
+        Row: {
+          id: string;
+          business_id: string;
+          order_number: string;
+          customer_id: string;
+          customer_name: string;
+          customer_email: string | null;
+          customer_phone: string | null;
+          subtotal: number;
+          discount_amount: number;
+          total_amount: number;
+          amount_paid: number;
+          status: Database["public"]["Enums"]["order_status"];
+          payment_status: Database["public"]["Enums"]["payment_status"];
+          order_date: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          order_number?: string;
+          customer_id: string;
+          customer_name: string;
+          customer_email?: string | null;
+          customer_phone?: string | null;
+          subtotal: number;
+          discount_amount?: number;
+          total_amount: number;
+          amount_paid?: number;
+          status?: Database["public"]["Enums"]["order_status"];
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          order_date?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          order_number?: string;
+          customer_id?: string;
+          customer_name?: string;
+          customer_email?: string | null;
+          customer_phone?: string | null;
+          subtotal?: number;
+          discount_amount?: number;
+          total_amount?: number;
+          amount_paid?: number;
+          status?: Database["public"]["Enums"]["order_status"];
+          payment_status?: Database["public"]["Enums"]["payment_status"];
+          order_date?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orders_business_customer_fkey";
+            columns: ["business_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      order_items: {
+        Row: {
+          id: string;
+          business_id: string;
+          order_id: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          quantity: number;
+          unit_price: number;
+          line_total: number;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          order_id: string;
+          product_id: string;
+          product_name: string;
+          product_sku: string;
+          quantity: number;
+          unit_price: number;
+          line_total: number;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          order_id?: string;
+          product_id?: string;
+          product_name?: string;
+          product_sku?: string;
+          quantity?: number;
+          unit_price?: number;
+          line_total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "order_items_business_order_fkey";
+            columns: ["business_id", "order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["business_id", "id"];
+          },
+          {
+            foreignKeyName: "order_items_business_product_fkey";
+            columns: ["business_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["business_id", "id"];
+          },
+        ];
+      };
+      inventory_movements: {
+        Row: {
+          id: string;
+          business_id: string;
+          product_id: string | null;
+          product_name: string;
+          product_sku: string;
+          product_category: string;
+          movement_type: string;
+          previous_quantity: number;
+          change_quantity: number;
+          updated_quantity: number;
+          reason: string;
+          order_id: string | null;
+          order_number: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          product_id?: string | null;
+          product_name: string;
+          product_sku: string;
+          product_category: string;
+          movement_type: string;
+          previous_quantity: number;
+          change_quantity: number;
+          updated_quantity: number;
+          reason: string;
+          order_id?: string | null;
+          order_number?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          product_id?: string | null;
+          product_name?: string;
+          product_sku?: string;
+          product_category?: string;
+          movement_type?: string;
+          previous_quantity?: number;
+          change_quantity?: number;
+          updated_quantity?: number;
+          reason?: string;
+          order_id?: string | null;
+          order_number?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "inventory_movements_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "inventory_movements_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "inventory_movements_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_members: {
         Row: {
           business_id: string;
@@ -223,10 +422,49 @@ export type Database = {
         Args: { p_business_id: string };
         Returns: boolean;
       };
+      save_order: {
+        Args: {
+          p_business_id: string;
+          p_order_id: string | null;
+          p_customer_id: string;
+          p_items: Json;
+          p_discount_amount: number;
+          p_amount_paid: number;
+          p_order_date: string;
+        };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      update_order_status: {
+        Args: {
+          p_business_id: string;
+          p_order_id: string;
+          p_status: Database["public"]["Enums"]["order_status"];
+          p_amount_paid: number;
+        };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      adjust_product_stock: {
+        Args: {
+          p_business_id: string;
+          p_product_id: string;
+          p_change_quantity: number;
+          p_movement_type: string;
+          p_reason: string;
+        };
+        Returns: Database["public"]["Tables"]["products"]["Row"];
+      };
     };
     Enums: {
       business_role: "owner" | "admin" | "member";
       business_type: "retail" | "restaurant" | "services" | "other";
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "processing"
+        | "shipped"
+        | "delivered"
+        | "cancelled";
+      payment_status: "paid" | "unpaid" | "partially_paid";
     };
     CompositeTypes: Record<string, never>;
   };
