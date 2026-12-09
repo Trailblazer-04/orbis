@@ -18,11 +18,6 @@ const sections: Record<
     description: "Keep your products and services organized in one place.",
     icon: "products",
   },
-  "command-center": {
-    title: "AI Command Center",
-    description: "Get ready to ask questions and take action with AI.",
-    icon: "command-center",
-  },
   settings: {
     title: "Settings",
     description: "Manage your workspace preferences.",

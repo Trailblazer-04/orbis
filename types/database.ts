@@ -453,6 +453,10 @@ export type Database = {
         };
         Returns: Database["public"]["Tables"]["products"]["Row"];
       };
+      get_business_assistant_context: {
+        Args: { p_business_id: string };
+        Returns: Json;
+      };
     };
     Enums: {
       business_role: "owner" | "admin" | "member";

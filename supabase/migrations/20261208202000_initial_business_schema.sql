@@ -1,4 +1,17 @@
-create type public.business_role as enum ('owner', 'admin', 'member');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type as type_record
+    join pg_namespace as schema_record
+      on schema_record.oid = type_record.typnamespace
+    where schema_record.nspname = 'public'
+      and type_record.typname = 'business_role'
+  ) then
+    create type public.business_role as enum ('owner', 'admin', 'member');
+  end if;
+end;
+$$;
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
