@@ -27,6 +27,16 @@ export type CustomerCampaignSummary = {
   spent: number;
 };
 
+export type CustomerReturnSummary = {
+  id: string;
+  customer_id: string | null;
+  return_number: string;
+  reason: string;
+  status: string;
+  refund_amount: number;
+  created_at: string;
+};
+
 export type CustomerEngagementSummary = {
   id: string;
   customer_id: string;
@@ -132,9 +142,11 @@ export function CustomerManagement({
   appointments = [],
   engagements = [],
   campaigns = [],
+  returns = [],
   isServiceBusiness = false,
   isConsultingBusiness = false,
   isAgencyBusiness = false,
+  hasReturnsModule = false,
   canManage,
   loadError,
 }: {
@@ -142,9 +154,11 @@ export function CustomerManagement({
   appointments?: CustomerAppointmentSummary[];
   engagements?: CustomerEngagementSummary[];
   campaigns?: CustomerCampaignSummary[];
+  returns?: CustomerReturnSummary[];
   isServiceBusiness?: boolean;
   isConsultingBusiness?: boolean;
   isAgencyBusiness?: boolean;
+  hasReturnsModule?: boolean;
   canManage: boolean;
   loadError: string | null;
 }) {
@@ -183,6 +197,17 @@ export function CustomerManagement({
     }
     return map;
   }, [campaigns]);
+
+  const returnsByCustomer = useMemo(() => {
+    const map = new Map<string, CustomerReturnSummary[]>();
+    for (const ret of returns) {
+      if (!ret.customer_id) continue;
+      const list = map.get(ret.customer_id) ?? [];
+      list.push(ret);
+      map.set(ret.customer_id, list);
+    }
+    return map;
+  }, [returns]);
 
   useEffect(() => {
     setCustomers(initialCustomers);
@@ -541,6 +566,12 @@ export function CustomerManagement({
           isAgencyBusiness={isAgencyBusiness}
           isConsultingBusiness={isConsultingBusiness}
           isServiceBusiness={isServiceBusiness}
+          hasReturnsModule={hasReturnsModule}
+          returns={
+            "customer" in dialog
+              ? returnsByCustomer.get(dialog.customer.id) ?? []
+              : []
+          }
           onClose={() => {
             setDialog(null);
             setPageError("");
@@ -559,9 +590,11 @@ function CustomerDialog({
   appointments,
   engagements,
   campaigns,
+  returns,
   isServiceBusiness,
   isConsultingBusiness,
   isAgencyBusiness,
+  hasReturnsModule,
   canManage,
   onClose,
   onSaved,
@@ -572,9 +605,11 @@ function CustomerDialog({
   appointments: CustomerAppointmentSummary[];
   engagements: CustomerEngagementSummary[];
   campaigns: CustomerCampaignSummary[];
+  returns: CustomerReturnSummary[];
   isServiceBusiness: boolean;
   isConsultingBusiness: boolean;
   isAgencyBusiness: boolean;
+  hasReturnsModule: boolean;
   canManage: boolean;
   onClose: () => void;
   onSaved: (customer: Customer) => void;
@@ -860,12 +895,79 @@ function CustomerDialog({
                     <dt>Total spending</dt>
                     <dd>{currencyFormatter.format(customer.total_spending)}</dd>
                   </div>
+                  {hasReturnsModule && (
+                    <>
+                      <div>
+                        <dt>Returns</dt>
+                        <dd>{returns.length}</dd>
+                      </div>
+                      <div>
+                        <dt>Total refunded</dt>
+                        <dd>
+                          {currencyFormatter.format(
+                            returns
+                              .filter((item) => item.status === "refunded")
+                              .reduce(
+                                (sum, item) => sum + Number(item.refund_amount),
+                                0,
+                              ),
+                          )}
+                        </dd>
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </dl>
             {isAgencyBusiness && customer.notes && (
               <p className="settings-muted-note">{customer.notes}</p>
             )}
+            {hasReturnsModule &&
+              !isServiceBusiness &&
+              !isConsultingBusiness &&
+              !isAgencyBusiness && (
+                <div className="customer-appointments-section">
+                  <div className="settings-modules-header">
+                    <h3>Return &amp; refund history</h3>
+                    <Link
+                      className="settings-inline-link"
+                      href="/dashboard/returns"
+                    >
+                      Open returns
+                    </Link>
+                  </div>
+                  {returns.length === 0 ? (
+                    <p className="settings-muted-note">
+                      No returns recorded for this customer.
+                    </p>
+                  ) : (
+                    <ul className="customer-appointment-list">
+                      {returns.slice(0, 6).map((item) => (
+                        <li className="customer-appointment-item" key={item.id}>
+                          <div>
+                            <strong>
+                              {item.return_number} · {item.reason}
+                            </strong>
+                            <small>
+                              {dateFormatter.format(new Date(item.created_at))}
+                            </small>
+                          </div>
+                          <div className="customer-appointment-meta">
+                            <span className="consulting-status-pill">
+                              {item.status}
+                            </span>
+                            <small>
+                              {currencyFormatter.format(
+                                Number(item.refund_amount),
+                              )}
+                            </small>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             {isAgencyBusiness && (
               <div className="customer-appointments-section">
                 <div className="settings-modules-header">

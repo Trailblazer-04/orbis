@@ -340,8 +340,42 @@ export function StorefrontManagement({
                   type="text"
                   value={opt.eta}
                 />
+                {canManage && shippingOptions.length > 1 ? (
+                  <button
+                    className="customer-secondary-button"
+                    onClick={() =>
+                      setShippingOptions((prev) =>
+                        prev.filter((_, i) => i !== idx),
+                      )
+                    }
+                    type="button"
+                  >
+                    Remove
+                  </button>
+                ) : null}
               </div>
             ))}
+            {canManage ? (
+              <div>
+                <button
+                  className="customer-secondary-button"
+                  onClick={() =>
+                    setShippingOptions((prev) => [
+                      ...prev,
+                      {
+                        id: `shipping-${Date.now()}`,
+                        label: "",
+                        cost: 0,
+                        eta: "3-5 business days",
+                      },
+                    ])
+                  }
+                  type="button"
+                >
+                  + Add Shipping Option
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {canManage ? (

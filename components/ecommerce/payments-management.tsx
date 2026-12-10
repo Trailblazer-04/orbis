@@ -79,6 +79,9 @@ export function PaymentsManagement({
     "all" | PaymentTransactionStatus
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [refundTarget, setRefundTarget] =
+    useState<PaymentTransactionRecord | null>(null);
+  const [refundAmountInput, setRefundAmountInput] = useState("");
 
   const metrics = useMemo(() => {
     let collected = 0;
@@ -144,20 +147,55 @@ export function PaymentsManagement({
   function handleTxnAction(
     txnId: string,
     action: "capture" | "fail" | "refund",
+    refundAmount?: number,
   ) {
     setFeedback(null);
     startTransition(async () => {
-      const result = await processPaymentTransactionAction(txnId, action);
+      const result = await processPaymentTransactionAction(
+        txnId,
+        action,
+        refundAmount,
+      );
       if (!result.success) {
         setFeedback({ type: "error", message: result.message });
         return;
       }
+      setRefundTarget(null);
       setFeedback({
         type: "success",
         message: result.message ?? "Transaction updated.",
       });
       router.refresh();
     });
+  }
+
+  function openRefundModal(txn: PaymentTransactionRecord) {
+    const remaining = Math.max(0, txn.amount - txn.refundedAmount);
+    setFeedback(null);
+    setRefundTarget(txn);
+    setRefundAmountInput(remaining.toFixed(2));
+  }
+
+  function handleRefundSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!refundTarget) return;
+    const remaining = Math.max(
+      0,
+      refundTarget.amount - refundTarget.refundedAmount,
+    );
+    const parsedAmount = Number(refundAmountInput);
+    if (
+      !Number.isFinite(parsedAmount) ||
+      parsedAmount <= 0 ||
+      parsedAmount > remaining
+    ) {
+      setFeedback({
+        type: "error",
+        message: `Enter a refund amount between $0.01 and ${formatCurrency(remaining, refundTarget.currency)}.`,
+      });
+      return;
+    }
+    handleTxnAction(refundTarget.id, "refund", parsedAmount);
   }
 
   return (
@@ -443,7 +481,7 @@ export function PaymentsManagement({
                             <button
                               className="customer-secondary-button"
                               disabled={isPending}
-                              onClick={() => handleTxnAction(t.id, "refund")}
+                              onClick={() => openRefundModal(t)}
                               type="button"
                             >
                               Refund
@@ -497,6 +535,104 @@ export function PaymentsManagement({
             </table>
           </div>
         </section>
+      ) : null}
+
+      {refundTarget ? (
+        <div aria-modal="true" className="customer-modal-backdrop" role="dialog">
+          <div className="customer-dialog">
+            <div className="customer-dialog-header">
+              <div>
+                <h2>Refund {refundTarget.transactionNumber}</h2>
+                <p className="settings-card-subtitle">
+                  {refundTarget.orderNumber} · {refundTarget.customerName}
+                </p>
+              </div>
+              <button
+                aria-label="Close modal"
+                className="customer-close-button"
+                onClick={() => setRefundTarget(null)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+
+            <form className="customer-form" onSubmit={handleRefundSubmit}>
+              <div className="customer-form-grid">
+                <div>
+                  <span className="table-subtext">Original amount</span>
+                  <div>
+                    <strong>
+                      {formatCurrency(
+                        refundTarget.amount,
+                        refundTarget.currency,
+                      )}
+                    </strong>
+                  </div>
+                </div>
+                <div>
+                  <span className="table-subtext">Already refunded</span>
+                  <div>
+                    <strong>
+                      {formatCurrency(
+                        refundTarget.refundedAmount,
+                        refundTarget.currency,
+                      )}
+                    </strong>
+                  </div>
+                </div>
+                <div>
+                  <span className="table-subtext">Remaining refundable</span>
+                  <div>
+                    <strong>
+                      {formatCurrency(
+                        Math.max(
+                          0,
+                          refundTarget.amount - refundTarget.refundedAmount,
+                        ),
+                        refundTarget.currency,
+                      )}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              <label className="form-field">
+                <span>Refund amount ({refundTarget.currency})</span>
+                <input
+                  max={Math.max(
+                    0,
+                    refundTarget.amount - refundTarget.refundedAmount,
+                  )}
+                  min={0.01}
+                  onChange={(event) => setRefundAmountInput(event.target.value)}
+                  required
+                  step="0.01"
+                  type="number"
+                  value={refundAmountInput}
+                />
+              </label>
+
+              <div className="customer-dialog-actions">
+                <button
+                  className="customer-secondary-button"
+                  disabled={isPending}
+                  onClick={() => setRefundTarget(null)}
+                  type="button"
+                >
+                  Cancel
+                </button>
+                <button
+                  className="customer-primary-button"
+                  disabled={isPending}
+                  type="submit"
+                >
+                  {isPending ? "Refunding..." : "Process Refund"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       ) : null}
     </div>
   );

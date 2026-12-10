@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useMemo,
@@ -41,6 +42,27 @@ type ProductOption = {
   selling_price: number;
   available_stock: number;
   is_active: boolean;
+};
+
+export type OrderOperationsSummary = {
+  shipment?: {
+    carrier: string;
+    trackingNumber: string | null;
+    shippingMethod: string;
+    status: string;
+  };
+  payment?: {
+    transactionNumber: string;
+    provider: string;
+    providerReference: string | null;
+    status: string;
+    refundedAmount: number;
+  };
+  returns: {
+    returnNumber: string;
+    status: string;
+    refundAmount: number;
+  }[];
 };
 
 type OrderLineInput = { productId: string; quantity: number };
@@ -203,6 +225,7 @@ export function OrderManagement({
   canManage,
   loadError,
   enabledServiceTypes,
+  orderOperationsByOrderId,
 }: {
   orders: Order[];
   items: OrderItem[];
@@ -211,6 +234,7 @@ export function OrderManagement({
   canManage: boolean;
   loadError: string | null;
   enabledServiceTypes?: RestaurantServiceType[];
+  orderOperationsByOrderId?: Record<string, OrderOperationsSummary>;
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [items, setItems] = useState(initialItems);
@@ -622,6 +646,7 @@ export function OrderManagement({
         <OrderDetails
           items={itemsByOrder.get(dialog.order.id) ?? []}
           onClose={() => setDialog(null)}
+          operations={orderOperationsByOrderId?.[dialog.order.id]}
           order={dialog.order}
         />
       )}
@@ -1028,10 +1053,12 @@ function OrderEditor({
 function OrderDetails({
   order,
   items,
+  operations,
   onClose,
 }: {
   order: Order;
   items: OrderItem[];
+  operations?: OrderOperationsSummary;
   onClose: () => void;
 }) {
   return (
@@ -1091,6 +1118,79 @@ function OrderDetails({
             <p className="orders-empty-hint">No item details are available.</p>
           )}
         </div>
+        {operations &&
+          (operations.shipment ||
+            operations.payment ||
+            operations.returns.length > 0) && (
+            <div className="order-detail-items">
+              <h3>Fulfillment, Payment &amp; Returns</h3>
+              {operations.shipment && (
+                <div className="order-detail-item">
+                  <div>
+                    <strong>
+                      Shipment ({operations.shipment.status.replace("_", " ")})
+                    </strong>
+                    <span>
+                      {operations.shipment.carrier} ·{" "}
+                      {operations.shipment.shippingMethod}
+                      {operations.shipment.trackingNumber
+                        ? ` · Tracking: ${operations.shipment.trackingNumber}`
+                        : ""}
+                    </span>
+                  </div>
+                  <Link
+                    className="order-secondary-button"
+                    href="/dashboard/fulfillment"
+                  >
+                    Fulfillment
+                  </Link>
+                </div>
+              )}
+              {operations.payment && (
+                <div className="order-detail-item">
+                  <div>
+                    <strong>
+                      {operations.payment.transactionNumber} (
+                      {operations.payment.status.replace("_", " ")})
+                    </strong>
+                    <span>
+                      {operations.payment.provider.toUpperCase()}
+                      {operations.payment.providerReference
+                        ? ` · Ref: ${operations.payment.providerReference}`
+                        : ""}
+                      {operations.payment.refundedAmount > 0
+                        ? ` · Refunded: ${currencyFormatter.format(operations.payment.refundedAmount)}`
+                        : ""}
+                    </span>
+                  </div>
+                  <Link
+                    className="order-secondary-button"
+                    href="/dashboard/payments"
+                  >
+                    Payments
+                  </Link>
+                </div>
+              )}
+              {operations.returns.map((ret) => (
+                <div className="order-detail-item" key={ret.returnNumber}>
+                  <div>
+                    <strong>
+                      {ret.returnNumber} ({ret.status})
+                    </strong>
+                    <span>
+                      Refund: {currencyFormatter.format(ret.refundAmount)}
+                    </span>
+                  </div>
+                  <Link
+                    className="order-secondary-button"
+                    href="/dashboard/returns"
+                  >
+                    Returns
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
         <div className="order-detail-totals">
           <div>
             <span>Subtotal</span>

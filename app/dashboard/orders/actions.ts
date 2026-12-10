@@ -135,6 +135,10 @@ function revalidateOrderData() {
   revalidatePath("/dashboard/tables");
   revalidatePath("/dashboard/restaurant-services");
   revalidatePath("/dashboard/restaurant-analytics");
+  revalidatePath("/dashboard/fulfillment");
+  revalidatePath("/dashboard/payments");
+  revalidatePath("/dashboard/returns");
+  revalidatePath("/dashboard/ecommerce-analytics");
 }
 
 export async function saveOrder(
@@ -267,6 +271,21 @@ export async function changeOrderStatus(
       success: false,
       message: "The order could not be updated. Please refresh and try again.",
     };
+  }
+
+  if (
+    statusResult.data === "cancelled" &&
+    manager.enabledModuleKeys.includes("fulfillment")
+  ) {
+    await manager.supabase
+      .from("order_shipments")
+      .update({
+        status: "failed",
+        notes: "Order cancelled before dispatch.",
+      })
+      .eq("business_id", manager.businessId)
+      .eq("order_id", idResult.data)
+      .in("status", ["unfulfilled", "packed"]);
   }
 
   revalidateOrderData();
