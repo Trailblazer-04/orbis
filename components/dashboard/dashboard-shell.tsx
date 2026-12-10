@@ -16,6 +16,7 @@ type DashboardShellProps = {
   activeBusinessId: string;
   businessName: string;
   canManageModules: boolean;
+  industryKey: string;
   modules: readonly DisplayModuleDefinition[];
   userName: string;
   workspaces: { id: string; name: string; role: "owner" | "admin" | "member" }[];
@@ -26,6 +27,7 @@ export function DashboardShell({
   activeBusinessId,
   businessName,
   canManageModules,
+  industryKey,
   modules,
   userName,
   workspaces,
@@ -193,6 +195,7 @@ export function DashboardShell({
         activeBusinessId={activeBusinessId}
         businessName={businessName}
         canManageModules={canManageModules}
+        industryKey={industryKey}
         modules={modules}
         onSetSidebarOpen={setIsSidebarOpen}
       />

@@ -101,6 +101,7 @@ export default async function DashboardLayout({
         context.membership.role === "owner" ||
         context.membership.role === "admin"
       }
+      industryKey={context.industryKey}
       modules={modules}
       userName={userName}
       workspaces={workspaces}

@@ -176,21 +176,17 @@ export default async function DashboardPage() {
     !enabledModules.has("orders");
 
   if (isServiceOverview) {
-    const [serviceResult, customerCountResult, inventoryAlerts] =
-      await Promise.all([
-        supabase.rpc("get_service_dashboard_overview", {
-          p_business_id: businessId,
-        }),
-        enabledModules.has("customers")
-          ? supabase
-              .from("customers")
-              .select("id", { count: "exact", head: true })
-              .eq("business_id", businessId)
-          : Promise.resolve({ count: 0, error: null }),
-        enabledModules.has("inventory")
-          ? fetchInventoryStockAlerts(supabase, businessId)
-          : Promise.resolve(null),
-      ]);
+    const [serviceResult, customerCountResult] = await Promise.all([
+      supabase.rpc("get_service_dashboard_overview", {
+        p_business_id: businessId,
+      }),
+      enabledModules.has("customers")
+        ? supabase
+            .from("customers")
+            .select("id", { count: "exact", head: true })
+            .eq("business_id", businessId)
+        : Promise.resolve({ count: 0, error: null }),
+    ]);
 
     const parsedServiceMetrics = serviceOverviewMetricsSchema.safeParse(
       serviceResult.data,
@@ -212,7 +208,6 @@ export default async function DashboardPage() {
       <ServiceOverview
         asOfDate={new Date().toISOString().slice(0, 10)}
         enabledModuleKeys={context.enabledModuleKeys}
-        inventoryAlerts={inventoryAlerts}
         metrics={parsedServiceMetrics.data}
         totalCustomers={customerCountResult.count ?? 0}
       />

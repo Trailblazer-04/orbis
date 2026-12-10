@@ -12,6 +12,7 @@ type WorkspaceTourProps = {
   activeBusinessId: string;
   businessName: string;
   canManageModules: boolean;
+  industryKey: string;
   modules: readonly DisplayModuleDefinition[];
   onSetSidebarOpen: (open: boolean) => void;
 };
@@ -27,6 +28,7 @@ export function WorkspaceTour({
   activeBusinessId,
   businessName,
   canManageModules,
+  industryKey,
   modules,
   onSetSidebarOpen,
 }: WorkspaceTourProps) {
@@ -34,10 +36,11 @@ export function WorkspaceTour({
     () =>
       buildWorkspaceTourSteps({
         businessName,
+        industryKey,
         modules,
         canManageModules,
       }),
-    [businessName, modules, canManageModules],
+    [businessName, industryKey, modules, canManageModules],
   );
 
   const [isOpen, setIsOpen] = useState(false);
