@@ -24,6 +24,7 @@ export default async function ProductsPage() {
     .order("created_at", { ascending: false });
 
   const isManufacturingBusiness = new Set(context.enabledModuleKeys).has("bom");
+  const isRestaurantBusiness = context.industryKey === "restaurant";
 
   return (
     <ProductManagement
@@ -32,6 +33,7 @@ export default async function ProductsPage() {
         context.membership.role === "admin"
       }
       isManufacturingBusiness={isManufacturingBusiness}
+      isRestaurantBusiness={isRestaurantBusiness}
       loadError={error?.message ?? null}
       products={data ?? []}
     />

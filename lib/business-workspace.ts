@@ -34,6 +34,7 @@ type WorkspaceContextResult =
       membership: WorkspaceMembership;
       memberships: WorkspaceMembership[];
       businessId: string;
+      industryKey: string;
       hasExplicitSelection: boolean;
       enabledModuleKeys: string[];
     };
@@ -161,6 +162,7 @@ export async function getActiveBusinessContext(
     membership,
     memberships,
     businessId: membership.business_id,
+    industryKey: businessResult.data.industry_key,
     hasExplicitSelection,
     enabledModuleKeys,
   };

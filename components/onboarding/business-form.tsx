@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { createBusinessAction } from "@/app/onboarding/actions";
+import { markWorkspaceTourPending } from "@/lib/onboarding-tour";
 import type { BusinessOnboardingResult } from "@/lib/validations/business";
 
 export function BusinessForm({
@@ -43,6 +44,9 @@ export function BusinessForm({
       );
 
       if (response.success) {
+        if (response.businessId) {
+          markWorkspaceTourPending(response.businessId);
+        }
         router.replace("/dashboard");
         router.refresh();
         return;

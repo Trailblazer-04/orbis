@@ -7,6 +7,7 @@ import {
   deleteBusinessWorkspaceAction,
   updateBusinessSettingsAction,
 } from "@/app/dashboard/settings/actions";
+import { replayWorkspaceTour } from "@/lib/onboarding-tour";
 import type { BusinessSettingsResult } from "@/lib/validations/business";
 import type { Database } from "@/types/database";
 
@@ -341,6 +342,28 @@ export function BusinessSettings({
           </div>
         </article>
       </div>
+
+      <article className="settings-card">
+        <div className="settings-card-header">
+          <div>
+            <h2>Workspace tour &amp; help</h2>
+            <p>
+              Take a guided walkthrough of the features and navigation enabled
+              for <strong>{savedName}</strong>.
+            </p>
+          </div>
+          <button
+            className="customer-secondary-button"
+            onClick={() => {
+              replayWorkspaceTour(business.id);
+              router.push("/dashboard");
+            }}
+            type="button"
+          >
+            Replay workspace tour
+          </button>
+        </div>
+      </article>
 
       <article className="settings-card settings-danger-card">
         <div className="settings-card-header">

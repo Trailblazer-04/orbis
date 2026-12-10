@@ -99,5 +99,5 @@ export async function createBusinessAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  return { success: true };
+  return { success: true, businessId };
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
+import { InventoryAlertBanner } from "@/components/dashboard/inventory-alert-banner";
 import { SalesOverviewChart } from "@/components/dashboard/sales-overview-chart";
+import type { InventoryAlertSummary } from "@/lib/inventory-alerts";
 import type { ServiceOverviewMetrics } from "@/lib/validations/appointment";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -37,11 +39,13 @@ export function ServiceOverview({
   metrics,
   asOfDate,
   enabledModuleKeys,
+  inventoryAlerts,
 }: {
   totalCustomers: number;
   metrics: ServiceOverviewMetrics;
   asOfDate: string;
   enabledModuleKeys: string[];
+  inventoryAlerts?: InventoryAlertSummary | null;
 }) {
   const enabledModules = new Set(enabledModuleKeys);
   const hasData =
@@ -86,6 +90,14 @@ export function ServiceOverview({
             )}
           </div>
         </div>
+      )}
+
+      {enabledModules.has("inventory") && inventoryAlerts && (
+        <InventoryAlertBanner
+          lowStockCount={inventoryAlerts.lowStockCount}
+          outOfStockCount={inventoryAlerts.outOfStockCount}
+          products={inventoryAlerts.alertProducts}
+        />
       )}
 
       <section aria-label="Service business statistics" className="dashboard-stats">

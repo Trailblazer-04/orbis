@@ -9,13 +9,14 @@ import {
   type DashboardIconName,
 } from "@/components/dashboard/dashboard-icon";
 import { WorkspaceSwitcher } from "@/components/dashboard/workspace-switcher";
-import type { ModuleDefinition } from "@/lib/modules/registry";
+import { WorkspaceTour } from "@/components/dashboard/workspace-tour";
+import type { DisplayModuleDefinition } from "@/lib/modules/registry";
 
 type DashboardShellProps = {
   activeBusinessId: string;
   businessName: string;
   canManageModules: boolean;
-  modules: readonly ModuleDefinition[];
+  modules: readonly DisplayModuleDefinition[];
   userName: string;
   workspaces: { id: string; name: string; role: "owner" | "admin" | "member" }[];
   children: ReactNode;
@@ -71,6 +72,7 @@ export function DashboardShell({
               <Link
                 aria-current={isActive ? "page" : undefined}
                 className={`dashboard-nav-link${isActive ? " is-active" : ""}`}
+                data-tour={`nav-${item.key}`}
                 href={item.route}
                 key={item.key}
                 onClick={() => setIsSidebarOpen(false)}
@@ -107,6 +109,7 @@ export function DashboardShell({
               pathname.startsWith("/dashboard/team") ? "page" : undefined
             }
             className={`dashboard-nav-link${pathname.startsWith("/dashboard/team") ? " is-active" : ""}`}
+            data-tour="nav-team"
             href="/dashboard/team"
             onClick={() => setIsSidebarOpen(false)}
           >
@@ -121,6 +124,7 @@ export function DashboardShell({
               pathname.startsWith("/dashboard/settings") ? "page" : undefined
             }
             className={`dashboard-nav-link${pathname.startsWith("/dashboard/settings") ? " is-active" : ""}`}
+            data-tour="nav-settings"
             href="/dashboard/settings"
             onClick={() => setIsSidebarOpen(false)}
           >
@@ -184,6 +188,14 @@ export function DashboardShell({
 
         <main className="dashboard-main-content">{children}</main>
       </div>
+
+      <WorkspaceTour
+        activeBusinessId={activeBusinessId}
+        businessName={businessName}
+        canManageModules={canManageModules}
+        modules={modules}
+        onSetSidebarOpen={setIsSidebarOpen}
+      />
     </div>
   );
 }

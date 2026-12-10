@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useMemo,
@@ -10,6 +11,10 @@ import {
 } from "react";
 import { adjustInventory } from "@/app/dashboard/inventory/actions";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
+import {
+  classifyInventoryProducts,
+  isLowStockProduct,
+} from "@/lib/inventory-alerts";
 import type {
   InventoryActionResult,
   InventoryMovement,
@@ -45,10 +50,7 @@ const movementLabels: Record<InventoryMovementType, string> = {
   order_restoration: "Order restoration",
 };
 
-function isLowStock(product: InventoryProduct) {
-  return product.available_stock > 0 &&
-    product.available_stock <= product.low_stock_threshold;
-}
+const isLowStock = isLowStockProduct;
 
 function getStockLabel(product: InventoryProduct) {
   if (product.available_stock === 0) return "Out of stock";
@@ -140,11 +142,13 @@ export function InventoryManagement({
   products: initialProducts,
   movements: initialMovements,
   canManage,
+  isRestaurantBusiness = false,
   loadError,
 }: {
   products: InventoryProduct[];
   movements: InventoryMovement[];
   canManage: boolean;
+  isRestaurantBusiness?: boolean;
   loadError: string | null;
 }) {
   const [products, setProducts] = useState(initialProducts);
@@ -153,6 +157,9 @@ export function InventoryManagement({
   const [productSearch, setProductSearch] = useState("");
   const [productCategory, setProductCategory] = useState("all");
   const [stockFilter, setStockFilter] = useState<StockFilter>("all");
+  const [kitchenScope, setKitchenScope] = useState<"kitchen" | "menu" | "all">(
+    isRestaurantBusiness ? "kitchen" : "all",
+  );
   const [historySearch, setHistorySearch] = useState("");
   const [historyCategory, setHistoryCategory] = useState("all");
   const [movementFilter, setMovementFilter] = useState<MovementFilter>("all");
@@ -191,9 +198,23 @@ export function InventoryManagement({
         stockFilter === "all" ||
         (stockFilter === "low-stock" && isLowStock(product)) ||
         (stockFilter === "out-of-stock" && product.available_stock === 0);
-      return matchesSearch && matchesCategory && matchesStock;
+      const matchesScope =
+        !isRestaurantBusiness ||
+        kitchenScope === "all" ||
+        (kitchenScope === "kitchen" &&
+          (product.item_type === "raw_material" ||
+            product.item_type === "component")) ||
+        (kitchenScope === "menu" && product.item_type === "finished_good");
+      return matchesSearch && matchesCategory && matchesStock && matchesScope;
     });
-  }, [productCategory, productSearch, products, stockFilter]);
+  }, [
+    isRestaurantBusiness,
+    kitchenScope,
+    productCategory,
+    productSearch,
+    products,
+    stockFilter,
+  ]);
 
   const historyCategories = useMemo(
     () =>
@@ -224,20 +245,14 @@ export function InventoryManagement({
     });
   }, [historyCategory, historySearch, movementFilter, movements]);
 
-  const totalUnits = products.reduce(
-    (total, product) => total + product.available_stock,
-    0,
-  );
-  const inventoryValue = products.reduce(
-    (total, product) =>
-      total + product.available_stock * product.cost_price,
-    0,
-  );
-  const lowStockProducts = products.filter(isLowStock);
-  const outOfStockProducts = products.filter(
-    (product) => product.available_stock === 0,
-  );
-  const alertProducts = [...outOfStockProducts, ...lowStockProducts].slice(0, 5);
+  const {
+    totalStockUnits: totalUnits,
+    inventoryValueAtCost: inventoryValue,
+    lowStockProducts,
+    outOfStockProducts,
+    combinedAlerts,
+  } = classifyInventoryProducts(products);
+  const alertProducts = combinedAlerts.slice(0, 5);
   const historyPageSize = 25;
   const historyPageCount = Math.max(
     1,
@@ -266,24 +281,90 @@ export function InventoryManagement({
     <section className="inventory-page">
       <div className="inventory-page-heading">
         <div>
-          <p className="overview-eyebrow">STOCK CONTROL</p>
-          <h1>Inventory</h1>
+          <p className="overview-eyebrow">
+            {isRestaurantBusiness ? "KITCHEN OPERATIONS" : "STOCK CONTROL"}
+          </p>
+          <h1>{isRestaurantBusiness ? "Kitchen Stock" : "Inventory"}</h1>
           <p className="inventory-page-subtitle">
-            Monitor stock levels, record changes, and trace every movement.
+            {isRestaurantBusiness
+              ? "Manage ingredients, prepared components, stock receipts, low-stock alerts, expiry write-offs, and recipe consumption."
+              : "Monitor stock levels, record changes, and trace every movement."}
           </p>
         </div>
-        {canManage && (
+        <div className="products-heading-actions">
+          {isRestaurantBusiness && (
+            <>
+              <Link className="inventory-secondary-button" href="/dashboard/bom">
+                Recipes &amp; Costing
+              </Link>
+              <Link
+                className="inventory-secondary-button"
+                href="/dashboard/products"
+              >
+                Menu Items →
+              </Link>
+            </>
+          )}
+          {canManage && (
+            <button
+              className="inventory-primary-button"
+              disabled={products.length === 0}
+              onClick={() => setDialog({ mode: "receive" })}
+              type="button"
+            >
+              <span aria-hidden="true">+</span>
+              {isRestaurantBusiness
+                ? "Log receipt / wastage"
+                : "Receive stock"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {isRestaurantBusiness && (
+        <div
+          aria-label="Filter kitchen stock scope"
+          className="restaurant-catalog-tabs"
+          role="tablist"
+        >
           <button
-            className="inventory-primary-button"
-            disabled={products.length === 0}
-            onClick={() => setDialog({ mode: "receive" })}
+            aria-selected={kitchenScope === "kitchen"}
+            className={`restaurant-catalog-tab${kitchenScope === "kitchen" ? " is-active" : ""}`}
+            onClick={() => setKitchenScope("kitchen")}
+            role="tab"
             type="button"
           >
-            <span aria-hidden="true">+</span>
-            Receive stock
+            Ingredients &amp; Prepared Components (
+            {
+              products.filter(
+                (p) =>
+                  p.item_type === "raw_material" ||
+                  p.item_type === "component",
+              ).length
+            }
+            )
           </button>
-        )}
-      </div>
+          <button
+            aria-selected={kitchenScope === "menu"}
+            className={`restaurant-catalog-tab${kitchenScope === "menu" ? " is-active" : ""}`}
+            onClick={() => setKitchenScope("menu")}
+            role="tab"
+            type="button"
+          >
+            Menu Items (
+            {products.filter((p) => p.item_type === "finished_good").length})
+          </button>
+          <button
+            aria-selected={kitchenScope === "all"}
+            className={`restaurant-catalog-tab${kitchenScope === "all" ? " is-active" : ""}`}
+            onClick={() => setKitchenScope("all")}
+            role="tab"
+            type="button"
+          >
+            All ({products.length})
+          </button>
+        </div>
+      )}
 
       {loadError && (
         <p className="inventory-page-error" role="alert">
@@ -753,6 +834,7 @@ export function InventoryManagement({
 
       {dialog && canManage && (
         <InventoryMovementDialog
+          isRestaurantBusiness={isRestaurantBusiness}
           key={`${dialog.mode}-${dialog.product?.id ?? "select"}`}
           mode={dialog.mode}
           onClose={() => setDialog(null)}
@@ -766,22 +848,30 @@ export function InventoryManagement({
 }
 
 function InventoryMovementDialog({
+  isRestaurantBusiness = false,
   mode,
   product,
   products,
   onClose,
   onSaved,
 }: {
+  isRestaurantBusiness?: boolean;
   mode: "receive" | "adjust";
   product: InventoryProduct | null;
   products: InventoryProduct[];
   onClose: () => void;
   onSaved: (product: InventoryProduct) => void;
 }) {
+  const [kitchenPreset, setKitchenPreset] = useState<
+    "receipt" | "wastage" | "expiry" | "recipe" | "count"
+  >(mode === "receive" ? "receipt" : "wastage");
+  const [expiryDate, setExpiryDate] = useState("");
   const [movementType, setMovementType] = useState<
     "stock_received" | "manual_adjustment"
   >(mode === "receive" ? "stock_received" : "manual_adjustment");
-  const [direction, setDirection] = useState<"increase" | "decrease">("increase");
+  const [direction, setDirection] = useState<"increase" | "decrease">(
+    mode === "receive" || !isRestaurantBusiness ? "increase" : "decrease",
+  );
   const [selectedProductId, setSelectedProductId] = useState(product?.id ?? "");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -789,6 +879,25 @@ function InventoryMovementDialog({
   const selectedProduct = products.find(
     (item) => item.id === selectedProductId,
   );
+
+  function applyKitchenPreset(
+    preset: "receipt" | "wastage" | "expiry" | "recipe" | "count",
+  ) {
+    setKitchenPreset(preset);
+    if (preset === "receipt") {
+      setMovementType("stock_received");
+      setDirection("increase");
+    } else if (
+      preset === "wastage" ||
+      preset === "expiry" ||
+      preset === "recipe"
+    ) {
+      setMovementType("manual_adjustment");
+      setDirection("decrease");
+    } else {
+      setMovementType("manual_adjustment");
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -801,6 +910,27 @@ function InventoryMovementDialog({
       const formData = new FormData(event.currentTarget);
       if (movementType === "stock_received") {
         formData.set("direction", "increase");
+      }
+      if (isRestaurantBusiness) {
+        const rawReason = String(formData.get("reason") ?? "").trim();
+        const expTag = expiryDate ? ` (exp ${expiryDate})` : "";
+        let formattedReason = rawReason;
+        if (kitchenPreset === "wastage" && !/^wastage:/i.test(rawReason)) {
+          formattedReason = `Wastage: ${rawReason}`;
+        } else if (
+          kitchenPreset === "expiry" &&
+          !/^expiry/i.test(rawReason)
+        ) {
+          formattedReason = `Expiry write-off${expTag}: ${rawReason}`;
+        } else if (
+          kitchenPreset === "recipe" &&
+          !/^recipe/i.test(rawReason)
+        ) {
+          formattedReason = `Recipe consumption: ${rawReason}`;
+        } else if (kitchenPreset === "receipt" && expTag) {
+          formattedReason = `${rawReason}${expTag}`;
+        }
+        formData.set("reason", formattedReason.slice(0, 500));
       }
       const result: InventoryActionResult = await adjustInventory(formData);
       if (result.success) {
@@ -819,7 +949,15 @@ function InventoryMovementDialog({
   return (
     <InventoryModal
       onClose={onClose}
-      title={mode === "receive" ? "Receive stock" : "Adjust stock"}
+      title={
+        isRestaurantBusiness
+          ? mode === "receive"
+            ? "Log kitchen stock receipt"
+            : "Log wastage, expiry, or stock adjustment"
+          : mode === "receive"
+            ? "Receive stock"
+            : "Adjust stock"
+      }
     >
       <form className="inventory-movement-form" onSubmit={handleSubmit}>
         {errorMessage && (
@@ -827,6 +965,41 @@ function InventoryMovementDialog({
             {errorMessage}
           </p>
         )}
+        {isRestaurantBusiness && (
+          <label className="inventory-form-field">
+            <span>Kitchen action</span>
+            <select
+              onChange={(event) =>
+                applyKitchenPreset(
+                  event.target.value as
+                    | "receipt"
+                    | "wastage"
+                    | "expiry"
+                    | "recipe"
+                    | "count",
+                )
+              }
+              value={kitchenPreset}
+            >
+              <option value="receipt">Stock receipt (supplier delivery)</option>
+              <option value="wastage">Wastage / spoilage</option>
+              <option value="expiry">Expiry write-off</option>
+              <option value="recipe">Recipe / prep consumption</option>
+              <option value="count">Stock count correction</option>
+            </select>
+          </label>
+        )}
+        {isRestaurantBusiness &&
+          (kitchenPreset === "receipt" || kitchenPreset === "expiry") && (
+            <label className="inventory-form-field">
+              <span>Expiry date (optional)</span>
+              <input
+                onChange={(event) => setExpiryDate(event.target.value)}
+                type="date"
+                value={expiryDate}
+              />
+            </label>
+          )}
         <label className="inventory-form-field">
           <span>Product</span>
           <select

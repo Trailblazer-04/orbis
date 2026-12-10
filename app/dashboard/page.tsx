@@ -17,6 +17,7 @@ import { manufacturingOverviewMetricsSchema } from "@/lib/validations/manufactur
 import { serviceOverviewMetricsSchema } from "@/lib/validations/appointment";
 import { dashboardOverviewMetricsSchema } from "@/lib/validations/dashboard-overview";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
+import { fetchInventoryStockAlerts } from "@/lib/inventory-alerts";
 
 export default async function DashboardPage() {
   const context = await getActiveBusinessContext("overview");
@@ -70,9 +71,14 @@ export default async function DashboardPage() {
     enabledModules.has("production") && !enabledModules.has("orders");
 
   if (isManufacturingOverview) {
-    const mfgResult = await supabase.rpc("get_manufacturing_dashboard_overview", {
-      p_business_id: businessId,
-    });
+    const [mfgResult, inventoryAlerts] = await Promise.all([
+      supabase.rpc("get_manufacturing_dashboard_overview", {
+        p_business_id: businessId,
+      }),
+      enabledModules.has("inventory")
+        ? fetchInventoryStockAlerts(supabase, businessId)
+        : Promise.resolve(null),
+    ]);
 
     const parsedMfg = manufacturingOverviewMetricsSchema.safeParse(
       mfgResult.data,
@@ -89,6 +95,7 @@ export default async function DashboardPage() {
       <ManufacturingOverview
         asOfDate={new Date().toISOString().slice(0, 10)}
         enabledModuleKeys={context.enabledModuleKeys}
+        inventoryAlerts={inventoryAlerts}
         metrics={parsedMfg.data}
       />
     );
@@ -169,17 +176,21 @@ export default async function DashboardPage() {
     !enabledModules.has("orders");
 
   if (isServiceOverview) {
-    const [serviceResult, customerCountResult] = await Promise.all([
-      supabase.rpc("get_service_dashboard_overview", {
-        p_business_id: businessId,
-      }),
-      enabledModules.has("customers")
-        ? supabase
-            .from("customers")
-            .select("id", { count: "exact", head: true })
-            .eq("business_id", businessId)
-        : Promise.resolve({ count: 0, error: null }),
-    ]);
+    const [serviceResult, customerCountResult, inventoryAlerts] =
+      await Promise.all([
+        supabase.rpc("get_service_dashboard_overview", {
+          p_business_id: businessId,
+        }),
+        enabledModules.has("customers")
+          ? supabase
+              .from("customers")
+              .select("id", { count: "exact", head: true })
+              .eq("business_id", businessId)
+          : Promise.resolve({ count: 0, error: null }),
+        enabledModules.has("inventory")
+          ? fetchInventoryStockAlerts(supabase, businessId)
+          : Promise.resolve(null),
+      ]);
 
     const parsedServiceMetrics = serviceOverviewMetricsSchema.safeParse(
       serviceResult.data,
@@ -201,46 +212,55 @@ export default async function DashboardPage() {
       <ServiceOverview
         asOfDate={new Date().toISOString().slice(0, 10)}
         enabledModuleKeys={context.enabledModuleKeys}
+        inventoryAlerts={inventoryAlerts}
         metrics={parsedServiceMetrics.data}
         totalCustomers={customerCountResult.count ?? 0}
       />
     );
   }
 
-  const [metricsResult, ordersResult, customersResult, movementsResult] =
-    await Promise.all([
-      supabase.rpc("get_business_dashboard_overview", {
-        p_business_id: businessId,
-      }),
-      enabledModules.has("orders")
-        ? supabase
-        .from("orders")
-        .select(
-          "id, order_number, customer_name, order_date, created_at, status, payment_status, total_amount",
-        )
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false })
-        .limit(5)
-        : Promise.resolve({ data: [], error: null }),
-      enabledModules.has("customers")
-        ? supabase
-        .from("customers")
-        .select("id, name, email, created_at, total_orders")
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false })
-        .limit(5)
-        : Promise.resolve({ data: [], error: null }),
-      enabledModules.has("inventory")
-        ? supabase
-        .from("inventory_movements")
-        .select(
-          "id, product_name, movement_type, change_quantity, created_at, reason",
-        )
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false })
-        .limit(5)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
+  const [
+    metricsResult,
+    ordersResult,
+    customersResult,
+    movementsResult,
+    inventoryAlerts,
+  ] = await Promise.all([
+    supabase.rpc("get_business_dashboard_overview", {
+      p_business_id: businessId,
+    }),
+    enabledModules.has("orders")
+      ? supabase
+          .from("orders")
+          .select(
+            "id, order_number, customer_name, order_date, created_at, status, payment_status, total_amount",
+          )
+          .eq("business_id", businessId)
+          .order("created_at", { ascending: false })
+          .limit(5)
+      : Promise.resolve({ data: [], error: null }),
+    enabledModules.has("customers")
+      ? supabase
+          .from("customers")
+          .select("id, name, email, created_at, total_orders")
+          .eq("business_id", businessId)
+          .order("created_at", { ascending: false })
+          .limit(5)
+      : Promise.resolve({ data: [], error: null }),
+    enabledModules.has("inventory")
+      ? supabase
+          .from("inventory_movements")
+          .select(
+            "id, product_name, movement_type, change_quantity, created_at, reason",
+          )
+          .eq("business_id", businessId)
+          .order("created_at", { ascending: false })
+          .limit(5)
+      : Promise.resolve({ data: [], error: null }),
+    enabledModules.has("inventory")
+      ? fetchInventoryStockAlerts(supabase, businessId)
+      : Promise.resolve(null),
+  ]);
 
   const parsedMetrics = dashboardOverviewMetricsSchema.safeParse(
     metricsResult.data,
@@ -308,19 +328,20 @@ export default async function DashboardPage() {
           orderCount: 0,
         })),
     totalStockUnits: enabledModules.has("inventory")
-      ? sourceMetrics.totalStockUnits
+      ? (inventoryAlerts?.totalStockUnits ?? sourceMetrics.totalStockUnits)
       : 0,
     inventoryValueAtCost: enabledModules.has("inventory")
-      ? sourceMetrics.inventoryValueAtCost
+      ? (inventoryAlerts?.inventoryValueAtCost ??
+        sourceMetrics.inventoryValueAtCost)
       : 0,
     lowStockCount: enabledModules.has("inventory")
-      ? sourceMetrics.lowStockCount
+      ? (inventoryAlerts?.lowStockCount ?? sourceMetrics.lowStockCount)
       : 0,
     outOfStockCount: enabledModules.has("inventory")
-      ? sourceMetrics.outOfStockCount
+      ? (inventoryAlerts?.outOfStockCount ?? sourceMetrics.outOfStockCount)
       : 0,
     lowStockProducts: enabledModules.has("inventory")
-      ? sourceMetrics.lowStockProducts
+      ? (inventoryAlerts?.alertProducts ?? sourceMetrics.lowStockProducts)
       : [],
   };
 
@@ -328,6 +349,7 @@ export default async function DashboardPage() {
     <DashboardOverview
       customers={customersResult.data ?? []}
       enabledModuleKeys={context.enabledModuleKeys}
+      isRestaurantBusiness={context.industryKey === "restaurant"}
       metrics={metrics}
       movements={movementsResult.data ?? []}
       orderItems={itemsResult.data}

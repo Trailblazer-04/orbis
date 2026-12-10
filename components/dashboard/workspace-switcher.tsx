@@ -55,7 +55,7 @@ export function WorkspaceSwitcher({
   }
 
   return (
-    <div className="workspace-switcher">
+    <div className="workspace-switcher" data-tour="workspace-switcher">
       <div className="workspace-switcher-header">
         <label className="sidebar-business-label" htmlFor="workspace-select">
           BUSINESS WORKSPACE

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -24,6 +25,7 @@ type MaterialOption = {
 
 type ProcurementManagementProps = {
   canManage: boolean;
+  isRestaurantBusiness?: boolean;
   loadError: string | null;
   suppliers: SupplierRecord[];
   purchaseOrders: PurchaseOrderRecord[];
@@ -69,6 +71,7 @@ function formatDate(value: string | null) {
 
 export function ProcurementManagement({
   canManage,
+  isRestaurantBusiness = false,
   loadError,
   suppliers,
   purchaseOrders,
@@ -299,32 +302,44 @@ export function ProcurementManagement({
     <div className="settings-page">
       <div className="service-page-header">
         <div>
-          <p className="eyebrow">Manufacturing Procurement</p>
-          <h1 className="settings-title">Suppliers & Procurement</h1>
+          <p className="eyebrow">
+            {isRestaurantBusiness
+              ? "Kitchen Suppliers & Procurement"
+              : "Manufacturing Procurement"}
+          </p>
+          <h1 className="settings-title">Suppliers &amp; Procurement</h1>
           <p className="settings-subtitle">
-            Maintain raw material suppliers, issue purchase orders, and receive
-            incoming stock directly into inventory.
+            {isRestaurantBusiness
+              ? "Manage ingredient suppliers, create purchase orders, and receive deliveries directly into Kitchen Stock."
+              : "Maintain raw material suppliers, issue purchase orders, and receive incoming stock directly into inventory."}
           </p>
         </div>
-        {canManage ? (
-          <div className="customers-filters">
-            <button
-              className="customer-secondary-button"
-              onClick={() => openNewSupplierModal(null)}
-              type="button"
-            >
-              + Add Supplier
-            </button>
-            <button
-              className="customer-primary-button"
-              disabled={suppliers.length === 0 || materials.length === 0}
-              onClick={openNewPoModal}
-              type="button"
-            >
-              + New Purchase Order
-            </button>
-          </div>
-        ) : null}
+        <div className="customers-filters">
+          {isRestaurantBusiness && (
+            <Link className="customer-secondary-button" href="/dashboard/inventory">
+              Kitchen Stock →
+            </Link>
+          )}
+          {canManage ? (
+            <>
+              <button
+                className="customer-secondary-button"
+                onClick={() => openNewSupplierModal(null)}
+                type="button"
+              >
+                + Add Supplier
+              </button>
+              <button
+                className="customer-primary-button"
+                disabled={suppliers.length === 0 || materials.length === 0}
+                onClick={openNewPoModal}
+                type="button"
+              >
+                + New Purchase Order
+              </button>
+            </>
+          ) : null}
+        </div>
       </div>
 
       {loadError ? (

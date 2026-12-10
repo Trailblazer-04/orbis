@@ -302,6 +302,14 @@ export const moduleRegistry = [
 export type ModuleDefinition = (typeof moduleRegistry)[number];
 export type ModuleKey = ModuleDefinition["key"];
 
+export type DisplayModuleDefinition = Omit<
+  ModuleDefinition,
+  "name" | "description"
+> & {
+  readonly name: string;
+  readonly description: string;
+};
+
 export function getModuleDefinition(
   moduleKey: string,
 ): ModuleDefinition | undefined {

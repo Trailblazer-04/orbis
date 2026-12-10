@@ -8826,3 +8826,306 @@ table tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   Interactive Workspace Onboarding Tour
+   ========================================================= */
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: auto;
+}
+
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 9, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.tour-spotlight {
+  position: fixed;
+  border-radius: 11px;
+  border: 2px solid #8b5cf6;
+  box-shadow:
+    0 0 0 9999px rgba(5, 5, 9, 0.78),
+    0 0 0 4px rgba(139, 92, 246, 0.28),
+    0 0 28px rgba(139, 92, 246, 0.45);
+  pointer-events: none;
+  transition:
+    top 220ms ease,
+    left 220ms ease,
+    width 220ms ease,
+    height 220ms ease;
+}
+
+.tour-card {
+  z-index: 85;
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  background: #12121a;
+  color: #f4f4f8;
+  box-shadow:
+    0 24px 60px -15px rgba(0, 0, 0, 0.9),
+    0 0 36px -12px rgba(139, 92, 246, 0.35);
+  transition: top 220ms ease, left 220ms ease;
+}
+
+.tour-card.is-centered {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 32px));
+}
+
+.tour-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tour-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 92, 246, 0.38);
+  background: rgba(139, 92, 246, 0.16);
+  color: #ddd6fe;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tour-counter {
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tour-progress-track {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.tour-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+  transition: width 200ms ease;
+}
+
+.tour-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.tour-description {
+  margin: 0 0 18px;
+  color: #d4d4dc;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tour-skip-btn {
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tour-skip-btn:hover {
+  color: #ffffff;
+}
+
+.tour-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =========================================================
+   Overview Inventory Stock Alert Banner
+   ========================================================= */
+
+.overview-inventory-alert {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  background: linear-gradient(
+    90deg,
+    rgba(245, 158, 11, 0.12),
+    rgba(245, 158, 11, 0.04)
+  );
+}
+
+.overview-inventory-alert.has-critical {
+  border-color: rgba(248, 113, 113, 0.38);
+  background: linear-gradient(
+    90deg,
+    rgba(239, 68, 68, 0.13),
+    rgba(245, 158, 11, 0.05)
+  );
+}
+
+.overview-inventory-alert-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.overview-inventory-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.overview-inventory-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.overview-inventory-alert.has-critical .overview-inventory-alert-icon {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.overview-inventory-alert-title strong {
+  display: block;
+  color: #ffffff;
+  font-size: 14.5px;
+}
+
+.overview-inventory-alert-title p {
+  margin: 2px 0 0;
+  color: #d4d4dc;
+  font-size: 12.5px;
+}
+
+.overview-inventory-alert-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(17, 17, 22, 0.85);
+  color: #f4f4f8;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.overview-inventory-alert-link:hover {
+  border-color: rgba(139, 92, 246, 0.5);
+  color: #ddd6fe;
+  text-decoration: none;
+}
+
+.overview-inventory-alert-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.overview-inventory-alert-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(17, 17, 22, 0.78);
+  font-size: 12.5px;
+}
+
+.overview-inventory-alert-name {
+  color: #f4f4f8;
+  font-weight: 600;
+}
+
+.overview-inventory-alert-qty {
+  color: #fcd34d;
+  font-weight: 600;
+}
+
+.overview-inventory-alert-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  color: #c4b5fd;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.products-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.restaurant-catalog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.restaurant-catalog-tab {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #111116;
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.restaurant-catalog-tab:hover {
+  border-color: rgba(139, 92, 246, 0.35);
+  color: #f4f4f8;
+}
+
+.restaurant-catalog-tab.is-active {
+  border-color: rgba(139, 92, 246, 0.5);
+  background: rgba(139, 92, 246, 0.16);
+  color: #ede9fe;
+}

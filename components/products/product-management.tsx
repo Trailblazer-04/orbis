@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createProduct,
@@ -63,17 +64,22 @@ export function ProductManagement({
   products: initialProducts,
   canManage,
   isManufacturingBusiness = false,
+  isRestaurantBusiness = false,
   loadError,
 }: {
   products: Product[];
   canManage: boolean;
   isManufacturingBusiness?: boolean;
+  isRestaurantBusiness?: boolean;
   loadError: string | null;
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [stockFilter, setStockFilter] = useState<StockFilter>("all");
+  const [restaurantTab, setRestaurantTab] = useState<
+    "menu" | "kitchen" | "all"
+  >(isRestaurantBusiness ? "menu" : "all");
   const [dialog, setDialog] = useState<ProductDialog>(null);
 
   useEffect(() => {
@@ -113,10 +119,26 @@ export function ProductManagement({
       const stockState = getStockState(product);
       const matchesStock =
         stockFilter === "all" || stockState === stockFilter;
+      const matchesRestaurantTab =
+        !isRestaurantBusiness ||
+        restaurantTab === "all" ||
+        (restaurantTab === "menu" && product.item_type === "finished_good") ||
+        (restaurantTab === "kitchen" &&
+          (product.item_type === "raw_material" ||
+            product.item_type === "component"));
 
-      return matchesSearch && matchesCategory && matchesStock;
+      return (
+        matchesSearch && matchesCategory && matchesStock && matchesRestaurantTab
+      );
     });
-  }, [category, products, search, stockFilter]);
+  }, [
+    category,
+    isRestaurantBusiness,
+    products,
+    restaurantTab,
+    search,
+    stockFilter,
+  ]);
 
   const activeCount = products.filter((product) => product.is_active).length;
   const lowStockCount = products.filter(
@@ -149,23 +171,87 @@ export function ProductManagement({
     <section className="products-page">
       <div className="products-page-heading">
         <div>
-          <p className="overview-eyebrow">CATALOG & INVENTORY</p>
-          <h1>Products</h1>
+          <p className="overview-eyebrow">
+            {isRestaurantBusiness ? "MENU & RECIPES" : "CATALOG & INVENTORY"}
+          </p>
+          <h1>{isRestaurantBusiness ? "Menu Items" : "Products"}</h1>
           <p className="products-page-subtitle">
-            Manage your catalog, pricing, and stock in one place.
+            {isRestaurantBusiness
+              ? "Manage menu dishes, pricing, and recipes—kept separate from Kitchen Stock."
+              : "Manage your catalog, pricing, and stock in one place."}
           </p>
         </div>
-        {canManage && (
+        <div className="products-heading-actions">
+          {isRestaurantBusiness && (
+            <>
+              <Link className="product-secondary-button" href="/dashboard/bom">
+                Recipes &amp; Costing
+              </Link>
+              <Link
+                className="product-secondary-button"
+                href="/dashboard/inventory"
+              >
+                Kitchen Stock →
+              </Link>
+            </>
+          )}
+          {canManage && (
+            <button
+              className="product-primary-button"
+              onClick={() => setDialog({ mode: "create" })}
+              type="button"
+            >
+              <span aria-hidden="true">+</span>
+              {isRestaurantBusiness ? "Add menu item" : "Add product"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {isRestaurantBusiness && (
+        <div
+          aria-label="Filter menu vs kitchen items"
+          className="restaurant-catalog-tabs"
+          role="tablist"
+        >
           <button
-            className="product-primary-button"
-            onClick={() => setDialog({ mode: "create" })}
+            aria-selected={restaurantTab === "menu"}
+            className={`restaurant-catalog-tab${restaurantTab === "menu" ? " is-active" : ""}`}
+            onClick={() => setRestaurantTab("menu")}
+            role="tab"
             type="button"
           >
-            <span aria-hidden="true">+</span>
-            Add product
+            Menu Items (
+            {products.filter((p) => p.item_type === "finished_good").length})
           </button>
-        )}
-      </div>
+          <button
+            aria-selected={restaurantTab === "kitchen"}
+            className={`restaurant-catalog-tab${restaurantTab === "kitchen" ? " is-active" : ""}`}
+            onClick={() => setRestaurantTab("kitchen")}
+            role="tab"
+            type="button"
+          >
+            Ingredients &amp; Prepared Components (
+            {
+              products.filter(
+                (p) =>
+                  p.item_type === "raw_material" ||
+                  p.item_type === "component",
+              ).length
+            }
+            )
+          </button>
+          <button
+            aria-selected={restaurantTab === "all"}
+            className={`restaurant-catalog-tab${restaurantTab === "all" ? " is-active" : ""}`}
+            onClick={() => setRestaurantTab("all")}
+            role="tab"
+            type="button"
+          >
+            All ({products.length})
+          </button>
+        </div>
+      )}
 
       {loadError && (
         <p className="product-page-error" role="alert">
@@ -432,8 +518,14 @@ export function ProductManagement({
       {dialog && (
         <ProductDialog
           canManage={canManage}
+          defaultItemType={
+            isRestaurantBusiness && restaurantTab === "kitchen"
+              ? "raw_material"
+              : "finished_good"
+          }
           dialog={dialog}
           isManufacturingBusiness={isManufacturingBusiness}
+          isRestaurantBusiness={isRestaurantBusiness}
           onClose={() => setDialog(null)}
           onDeleted={handleDeleted}
           onEdit={(product) => setDialog({ mode: "edit", product })}
@@ -476,6 +568,8 @@ function ProductDialog({
   dialog,
   canManage,
   isManufacturingBusiness,
+  isRestaurantBusiness,
+  defaultItemType = "finished_good",
   onClose,
   onSaved,
   onDeleted,
@@ -484,12 +578,17 @@ function ProductDialog({
   dialog: Exclude<ProductDialog, null>;
   canManage: boolean;
   isManufacturingBusiness: boolean;
+  isRestaurantBusiness: boolean;
+  defaultItemType?: "finished_good" | "raw_material" | "component";
   onClose: () => void;
   onSaved: (product: Product) => void;
   onDeleted: (product: Product) => void;
   onEdit: (product: Product) => void;
 }) {
   const product = "product" in dialog ? dialog.product : null;
+  const [selectedItemType, setSelectedItemType] = useState<
+    "finished_good" | "raw_material" | "component"
+  >((product?.item_type as "finished_good" | "raw_material" | "component") ?? defaultItemType);
   const isEditing = dialog.mode === "edit";
   const isCreating = dialog.mode === "create";
   const isViewing = dialog.mode === "view";
@@ -688,7 +787,15 @@ function ProductDialog({
           <form className="product-form" onSubmit={handleSubmit}>
             <div className="product-form-grid">
               <div className="form-field product-form-wide">
-                <label htmlFor="product-name">Product name</label>
+                <label htmlFor="product-name">
+                  {isRestaurantBusiness
+                    ? selectedItemType === "raw_material"
+                      ? "Ingredient name"
+                      : selectedItemType === "component"
+                        ? "Prepared component name"
+                        : "Menu item name"
+                    : "Product name"}
+                </label>
                 <input
                   autoFocus
                   aria-invalid={Boolean(fieldErrors?.name)}
@@ -697,7 +804,15 @@ function ProductDialog({
                   maxLength={120}
                   minLength={2}
                   name="name"
-                  placeholder="e.g. Ceramic Pour-over Set"
+                  placeholder={
+                    isRestaurantBusiness
+                      ? selectedItemType === "raw_material"
+                        ? "e.g. Arborio Rice (1kg)"
+                        : selectedItemType === "component"
+                          ? "e.g. House Marinara Batch"
+                          : "e.g. Truffle Mushroom Pasta"
+                      : "e.g. Ceramic Pour-over Set"
+                  }
                   required
                 />
                 {fieldErrors?.name && (
@@ -725,13 +840,29 @@ function ProductDialog({
                 <div className="form-field">
                   <label htmlFor="product-item-type">Item type</label>
                   <select
-                    defaultValue={product?.item_type ?? "finished_good"}
                     id="product-item-type"
                     name="itemType"
+                    onChange={(event) =>
+                      setSelectedItemType(
+                        event.target.value as
+                          | "finished_good"
+                          | "raw_material"
+                          | "component",
+                      )
+                    }
+                    value={selectedItemType}
                   >
-                    <option value="finished_good">Finished Good</option>
-                    <option value="raw_material">Raw Material</option>
-                    <option value="component">Component</option>
+                    <option value="finished_good">
+                      {isRestaurantBusiness ? "Menu Item" : "Finished Good"}
+                    </option>
+                    <option value="raw_material">
+                      {isRestaurantBusiness ? "Ingredient" : "Raw Material"}
+                    </option>
+                    <option value="component">
+                      {isRestaurantBusiness
+                        ? "Prepared Component"
+                        : "Component"}
+                    </option>
                   </select>
                 </div>
               )}
@@ -745,7 +876,15 @@ function ProductDialog({
                   list="product-category-suggestions"
                   maxLength={60}
                   name="category"
-                  placeholder="Choose or enter a category"
+                  placeholder={
+                    isRestaurantBusiness
+                      ? selectedItemType === "raw_material"
+                        ? "e.g. Produce, Dairy, Spices"
+                        : selectedItemType === "component"
+                          ? "e.g. Sauces, Doughs, Stocks"
+                          : "e.g. Mains, Starters, Beverages"
+                      : "Choose or enter a category"
+                  }
                   required
                 />
                 <datalist id="product-category-suggestions">
@@ -777,13 +916,24 @@ function ProductDialog({
               </div>
 
               <div className="form-field">
-                <label htmlFor="product-selling-price">Selling price</label>
+                <label htmlFor="product-selling-price">
+                  {isRestaurantBusiness
+                    ? selectedItemType === "finished_good"
+                      ? "Menu price"
+                      : "Direct sale price (0 if internal)"
+                    : "Selling price"}
+                </label>
                 <div className="price-input-wrap">
                   <span aria-hidden="true">₹</span>
                   <input
                     aria-invalid={Boolean(fieldErrors?.sellingPrice)}
                     defaultValue={
-                      product ? formatPriceInput(product.selling_price) : ""
+                      product
+                        ? formatPriceInput(product.selling_price)
+                        : isRestaurantBusiness &&
+                            selectedItemType !== "finished_good"
+                          ? "0.00"
+                          : ""
                     }
                     id="product-selling-price"
                     inputMode="decimal"
@@ -803,7 +953,15 @@ function ProductDialog({
               </div>
 
               <div className="form-field">
-                <label htmlFor="product-cost-price">Cost price</label>
+                <label htmlFor="product-cost-price">
+                  {isRestaurantBusiness
+                    ? selectedItemType === "raw_material"
+                      ? "Unit purchase cost"
+                      : selectedItemType === "component"
+                        ? "Prep batch cost"
+                        : "Estimated plate cost"
+                    : "Cost price"}
+                </label>
                 <div className="price-input-wrap">
                   <span aria-hidden="true">₹</span>
                   <input
@@ -827,7 +985,13 @@ function ProductDialog({
               </div>
 
               <div className="form-field">
-                <label htmlFor="product-available-stock">Available stock</label>
+                <label htmlFor="product-available-stock">
+                  {isRestaurantBusiness
+                    ? selectedItemType === "finished_good"
+                      ? "Available portions"
+                      : "Opening stock units"
+                    : "Available stock"}
+                </label>
                 <input
                   aria-invalid={Boolean(fieldErrors?.availableStock)}
                   defaultValue={product?.available_stock ?? 0}

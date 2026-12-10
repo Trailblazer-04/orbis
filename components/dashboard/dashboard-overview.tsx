@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
+import { InventoryAlertBanner } from "@/components/dashboard/inventory-alert-banner";
 import { SalesOverviewChart } from "@/components/dashboard/sales-overview-chart";
 import type {
   DashboardOrderItem,
@@ -158,6 +159,7 @@ export function DashboardOverview({
   customers,
   movements,
   enabledModuleKeys,
+  isRestaurantBusiness = false,
 }: {
   metrics: DashboardOverviewMetrics;
   orders: DashboardRecentOrder[];
@@ -165,6 +167,7 @@ export function DashboardOverview({
   customers: DashboardRecentCustomer[];
   movements: DashboardRecentMovement[];
   enabledModuleKeys: string[];
+  isRestaurantBusiness?: boolean;
 }) {
   const enabledModules = new Set(enabledModuleKeys);
   const currency = metrics.currency;
@@ -259,6 +262,15 @@ export function DashboardOverview({
             )}
           </div>
         </div>
+      )}
+
+      {enabledModules.has("inventory") && (
+        <InventoryAlertBanner
+          isRestaurantBusiness={isRestaurantBusiness}
+          lowStockCount={metrics.lowStockCount}
+          outOfStockCount={metrics.outOfStockCount}
+          products={metrics.lowStockProducts}
+        />
       )}
 
       {stats.length > 0 && (
@@ -498,11 +510,22 @@ export function DashboardOverview({
             <article className="dashboard-panel overview-inventory-panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Inventory snapshot</h2>
-                  <p>Current stock and products needing attention</p>
+                  <h2>
+                    {isRestaurantBusiness
+                      ? "Kitchen stock snapshot"
+                      : "Inventory snapshot"}
+                  </h2>
+                  <p>
+                    {isRestaurantBusiness
+                      ? "Current kitchen stock and items needing attention"
+                      : "Current stock and products needing attention"}
+                  </p>
                 </div>
                 <Link className="view-all-link" href="/dashboard/inventory">
-                  View inventory <span aria-hidden="true">→</span>
+                  {isRestaurantBusiness
+                    ? "Open Kitchen Stock"
+                    : "View inventory"}{" "}
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
               <div className="overview-inventory-summary">

@@ -105,6 +105,7 @@ export default async function ProcurementPage() {
         context.membership.role === "owner" ||
         context.membership.role === "admin"
       }
+      isRestaurantBusiness={context.industryKey === "restaurant"}
       loadError={loadError}
       materials={productsResult.data ?? []}
       purchaseOrders={purchaseOrders}

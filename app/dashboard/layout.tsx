@@ -47,9 +47,37 @@ export default async function DashboardLayout({
       : [];
   });
   const enabledModuleSet = new Set(context.enabledModuleKeys);
-  const modules = moduleRegistry.filter((module) =>
-    isModuleAvailable(module, enabledModuleSet),
-  );
+  const isRestaurant = context.industryKey === "restaurant";
+  const modules = moduleRegistry
+    .filter((module) => isModuleAvailable(module, enabledModuleSet))
+    .map((module) => {
+      if (!isRestaurant) return module;
+      if (module.key === "products") {
+        return {
+          ...module,
+          name: "Menu Items",
+          description:
+            "Manage restaurant menu items, ingredients, and prepared components.",
+        };
+      }
+      if (module.key === "inventory") {
+        return {
+          ...module,
+          name: "Kitchen Stock",
+          description:
+            "Manage ingredients, prepared components, stock receipts, expiry, and wastage.",
+        };
+      }
+      if (module.key === "bom") {
+        return {
+          ...module,
+          name: "Recipes & Costing",
+          description:
+            "Define recipe ingredients and unit costs for menu items.",
+        };
+      }
+      return module;
+    });
 
   const fullName = context.user.user_metadata.full_name;
   const userName =

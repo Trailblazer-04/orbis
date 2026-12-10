@@ -26,6 +26,7 @@ export type BusinessOnboardingField =
 
 export type BusinessOnboardingResult = {
   success: boolean;
+  businessId?: string;
   message?: string;
   fieldErrors?: Partial<Record<BusinessOnboardingField, string>>;
 };

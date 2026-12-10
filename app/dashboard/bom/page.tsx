@@ -48,6 +48,7 @@ export default async function BomPage() {
         context.membership.role === "owner" ||
         context.membership.role === "admin"
       }
+      isRestaurantBusiness={context.industryKey === "restaurant"}
       loadError={loadError}
       products={productsResult.data ?? []}
     />

@@ -57,6 +57,7 @@ export default async function InventoryPage() {
         context.membership.role === "owner" ||
         context.membership.role === "admin"
       }
+      isRestaurantBusiness={context.industryKey === "restaurant"}
       loadError={productsError?.message ?? movementError}
       movements={movements}
       products={products ?? []}

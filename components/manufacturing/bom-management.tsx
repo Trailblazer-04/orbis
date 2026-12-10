@@ -27,12 +27,14 @@ export function BomManagement({
   bomItems: initialItems,
   products,
   canManage,
+  isRestaurantBusiness = false,
   loadError,
 }: {
   boms: BillOfMaterials[];
   bomItems: BomItem[];
   products: ProductOption[];
   canManage: boolean;
+  isRestaurantBusiness?: boolean;
   loadError: string | null;
 }) {
   const router = useRouter();
@@ -79,24 +81,51 @@ export function BomManagement({
     <section className="settings-page">
       <header className="service-page-header">
         <div>
-          <p className="overview-eyebrow">MANUFACTURING RECIPES</p>
-          <h1>Bill of Materials (BOM)</h1>
+          <p className="overview-eyebrow">
+            {isRestaurantBusiness
+              ? "RECIPES & PORTION COSTING"
+              : "MANUFACTURING RECIPES"}
+          </p>
+          <h1>
+            {isRestaurantBusiness
+              ? "Recipes & Costing"
+              : "Bill of Materials (BOM)"}
+          </h1>
           <p className="service-page-subtitle">
-            Define the raw materials and exact quantities required to
-            manufacture each finished product.
+            {isRestaurantBusiness
+              ? "Define ingredients and prepared components per menu item so confirmed orders automatically deduct Kitchen Stock."
+              : "Define the raw materials and exact quantities required to manufacture each finished product."}
           </p>
         </div>
-        {canManage && (
-          <button
-            className="customer-primary-button"
-            disabled={!canCreate}
-            onClick={() => setDialog({ mode: "edit" })}
-            type="button"
-          >
-            <span>+</span>
-            Define BOM
-          </button>
-        )}
+        <div className="products-heading-actions">
+          {isRestaurantBusiness && (
+            <>
+              <Link
+                className="customer-secondary-button"
+                href="/dashboard/products"
+              >
+                Menu Items
+              </Link>
+              <Link
+                className="customer-secondary-button"
+                href="/dashboard/inventory"
+              >
+                Kitchen Stock →
+              </Link>
+            </>
+          )}
+          {canManage && (
+            <button
+              className="customer-primary-button"
+              disabled={!canCreate}
+              onClick={() => setDialog({ mode: "edit" })}
+              type="button"
+            >
+              <span>+</span>
+              {isRestaurantBusiness ? "Define recipe" : "Define BOM"}
+            </button>
+          )}
+        </div>
       </header>
 
       {loadError && (
@@ -107,32 +136,43 @@ export function BomManagement({
 
       {canManage && products.length < 2 && (
         <div className="overview-first-data" role="status">
-          <strong>Add finished products and raw materials first.</strong>
+          <strong>
+            {isRestaurantBusiness
+              ? "Add menu items and ingredients first."
+              : "Add finished products and raw materials first."}
+          </strong>
           <p>
-            Create at least one Finished Good and one Raw Material in Products
-            before defining a Bill of Materials.
+            {isRestaurantBusiness
+              ? "Create at least one Menu Item and one Ingredient in Menu Items before defining a recipe."
+              : "Create at least one Finished Good and one Raw Material in Products before defining a Bill of Materials."}
           </p>
           <div>
-            <Link href="/dashboard/products">Open Products</Link>
+            <Link href="/dashboard/products">
+              {isRestaurantBusiness ? "Open Menu Items" : "Open Products"}
+            </Link>
           </div>
         </div>
       )}
 
       <div className="service-summary-strip">
         <article className="settings-stat-box">
-          <dt>Defined BOMs</dt>
+          <dt>{isRestaurantBusiness ? "Defined recipes" : "Defined BOMs"}</dt>
           <dd>{boms.length}</dd>
         </article>
         <article className="settings-stat-box">
-          <dt>Finished goods</dt>
+          <dt>{isRestaurantBusiness ? "Menu items" : "Finished goods"}</dt>
           <dd>{finishedProducts.length}</dd>
         </article>
         <article className="settings-stat-box">
-          <dt>Raw materials</dt>
+          <dt>
+            {isRestaurantBusiness ? "Ingredients & prep" : "Raw materials"}
+          </dt>
           <dd>{rawMaterials.length}</dd>
         </article>
         <article className="settings-stat-box">
-          <dt>Total material links</dt>
+          <dt>
+            {isRestaurantBusiness ? "Ingredient links" : "Total material links"}
+          </dt>
           <dd>{initialItems.length}</dd>
         </article>
       </div>
@@ -173,10 +213,22 @@ export function BomManagement({
             <table className="team-table">
               <thead>
                 <tr>
-                  <th>Finished Product</th>
-                  <th>Required Materials (per 1 unit)</th>
-                  <th>Recipe / Unit Cost</th>
-                  <th>Max Buildable</th>
+                  <th>
+                    {isRestaurantBusiness ? "Menu Item" : "Finished Product"}
+                  </th>
+                  <th>
+                    {isRestaurantBusiness
+                      ? "Required Ingredients (per 1 serving)"
+                      : "Required Materials (per 1 unit)"}
+                  </th>
+                  <th>
+                    {isRestaurantBusiness
+                      ? "Recipe / Plate Cost"
+                      : "Recipe / Unit Cost"}
+                  </th>
+                  <th>
+                    {isRestaurantBusiness ? "Max Servings" : "Max Buildable"}
+                  </th>
                   {canManage && <th className="team-actions-col">Actions</th>}
                 </tr>
               </thead>
