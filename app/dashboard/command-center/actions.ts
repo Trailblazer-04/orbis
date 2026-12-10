@@ -101,7 +101,9 @@ export async function askBusinessAssistant(
   const hasEcommerceModules =
     enabledModuleSet.has("fulfillment") ||
     enabledModuleSet.has("returns") ||
-    enabledModuleSet.has("ecommerce-analytics");
+    enabledModuleSet.has("ecommerce-analytics") ||
+    enabledModuleSet.has("payments") ||
+    enabledModuleSet.has("storefront");
 
   const [
     assistantResult,
@@ -115,6 +117,7 @@ export async function askBusinessAssistant(
     restaurantServiceConfigsResult,
     shipmentsResult,
     returnsResult,
+    paymentsResult,
   ] = await Promise.all([
     context.supabase.rpc("get_business_assistant_context", {
       p_business_id: context.businessId,
@@ -179,6 +182,13 @@ export async function askBusinessAssistant(
       ? context.supabase
           .from("order_returns")
           .select("return_number, reason, status, refund_amount, stock_restocked")
+          .eq("business_id", context.businessId)
+          .limit(200)
+      : Promise.resolve({ data: null, error: null }),
+    hasEcommerceModules && enabledModuleSet.has("payments")
+      ? context.supabase
+          .from("payment_transactions")
+          .select("status, amount, refunded_amount, provider")
           .eq("business_id", context.businessId)
           .limit(200)
       : Promise.resolve({ data: null, error: null }),
@@ -277,6 +287,7 @@ export async function askBusinessAssistant(
   if (hasEcommerceModules) {
     const shipments = shipmentsResult.data ?? [];
     const returns = returnsResult.data ?? [];
+    const txns = paymentsResult.data ?? [];
     businessContext.ecommerceOperations = {
       fulfillmentSummary: enabledModuleSet.has("fulfillment")
         ? {
@@ -302,6 +313,26 @@ export async function askBusinessAssistant(
             totalRefundedAmount: returns
               .filter((r) => r.status === "refunded")
               .reduce((sum, r) => sum + Number(r.refund_amount), 0),
+          }
+        : undefined,
+      paymentsSummary: enabledModuleSet.has("payments")
+        ? {
+            totalTransactions: txns.length,
+            succeededCount: txns.filter((t) => t.status === "succeeded").length,
+            pendingCount: txns.filter((t) => t.status === "pending").length,
+            failedCount: txns.filter((t) => t.status === "failed").length,
+            totalCollected: txns
+              .filter(
+                (t) =>
+                  t.status === "succeeded" ||
+                  t.status === "partially_refunded" ||
+                  t.status === "refunded",
+              )
+              .reduce((sum, t) => sum + Number(t.amount), 0),
+            totalRefunded: txns.reduce(
+              (sum, t) => sum + Number(t.refunded_amount),
+              0,
+            ),
           }
         : undefined,
     };

@@ -263,6 +263,15 @@ export const moduleRegistry = [
     core: false,
   },
   {
+    key: "payments",
+    name: "Payments & Gateway",
+    description: "Configure Razorpay or Sandbox checkout, verify transactions, and process refunds.",
+    icon: "payments",
+    route: "/dashboard/payments",
+    availabilityRequirements: ["orders", "customers"],
+    core: false,
+  },
+  {
     key: "restaurant-analytics",
     name: "Restaurant Analytics",
     description: "Track revenue, menu performance, food costs, wastage, and customer trends.",

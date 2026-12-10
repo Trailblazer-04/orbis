@@ -468,6 +468,135 @@ export type Database = {
         };
         Relationships: [];
       };
+      payment_gateway_configs: {
+        Row: {
+          id: string;
+          business_id: string;
+          provider: Database["public"]["Enums"]["payment_gateway_provider"];
+          is_enabled: boolean;
+          currency: string;
+          sandbox_mode: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          provider?: Database["public"]["Enums"]["payment_gateway_provider"];
+          is_enabled?: boolean;
+          currency?: string;
+          sandbox_mode?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          provider?: Database["public"]["Enums"]["payment_gateway_provider"];
+          is_enabled?: boolean;
+          currency?: string;
+          sandbox_mode?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      payment_transactions: {
+        Row: {
+          id: string;
+          business_id: string;
+          transaction_number: string;
+          order_id: string;
+          customer_id: string | null;
+          provider: Database["public"]["Enums"]["payment_gateway_provider"];
+          provider_reference: string | null;
+          idempotency_key: string;
+          amount: number;
+          refunded_amount: number;
+          currency: string;
+          status: Database["public"]["Enums"]["payment_transaction_status"];
+          failure_reason: string | null;
+          metadata: Json;
+          paid_at: string | null;
+          failed_at: string | null;
+          refunded_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id: string;
+          transaction_number?: string;
+          order_id: string;
+          customer_id?: string | null;
+          provider?: Database["public"]["Enums"]["payment_gateway_provider"];
+          provider_reference?: string | null;
+          idempotency_key: string;
+          amount: number;
+          refunded_amount?: number;
+          currency?: string;
+          status?: Database["public"]["Enums"]["payment_transaction_status"];
+          failure_reason?: string | null;
+          metadata?: Json;
+          paid_at?: string | null;
+          failed_at?: string | null;
+          refunded_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string;
+          transaction_number?: string;
+          order_id?: string;
+          customer_id?: string | null;
+          provider?: Database["public"]["Enums"]["payment_gateway_provider"];
+          provider_reference?: string | null;
+          idempotency_key?: string;
+          amount?: number;
+          refunded_amount?: number;
+          currency?: string;
+          status?: Database["public"]["Enums"]["payment_transaction_status"];
+          failure_reason?: string | null;
+          metadata?: Json;
+          paid_at?: string | null;
+          failed_at?: string | null;
+          refunded_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      payment_webhook_events: {
+        Row: {
+          id: string;
+          business_id: string | null;
+          provider: Database["public"]["Enums"]["payment_gateway_provider"];
+          provider_event_id: string;
+          event_type: string;
+          payload: Json;
+          processed_at: string;
+        };
+        Insert: {
+          id?: string;
+          business_id?: string | null;
+          provider: Database["public"]["Enums"]["payment_gateway_provider"];
+          provider_event_id: string;
+          event_type: string;
+          payload?: Json;
+          processed_at?: string;
+        };
+        Update: {
+          id?: string;
+          business_id?: string | null;
+          provider?: Database["public"]["Enums"]["payment_gateway_provider"];
+          provider_event_id?: string;
+          event_type?: string;
+          payload?: Json;
+          processed_at?: string;
+        };
+        Relationships: [];
+      };
       storefront_settings: {
         Row: {
           id: string;
@@ -2506,6 +2635,19 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      record_payment_transaction_status: {
+        Args: {
+          p_business_id: string;
+          p_transaction_id: string;
+          p_next_status: Database["public"]["Enums"]["payment_transaction_status"];
+          p_provider_reference?: string | null;
+          p_failure_reason?: string | null;
+          p_refund_amount?: number | null;
+          p_event_id?: string | null;
+          p_event_type?: string | null;
+        };
+        Returns: Database["public"]["Tables"]["payment_transactions"]["Row"];
+      };
       place_storefront_order: {
         Args: {
           p_store_slug: string;
@@ -3072,6 +3214,8 @@ export type Database = {
       };
     };
     Enums: {
+      payment_gateway_provider: "sandbox" | "razorpay";
+      payment_transaction_status: "pending" | "succeeded" | "failed" | "refunded" | "partially_refunded";
       fulfillment_status: "unfulfilled" | "packed" | "shipped" | "in_transit" | "delivered" | "failed";
       return_status: "requested" | "approved" | "received" | "refunded" | "rejected";
       restaurant_service_type: "dine_in" | "takeaway" | "delivery";

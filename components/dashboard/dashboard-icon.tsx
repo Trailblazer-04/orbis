@@ -33,6 +33,7 @@ export type DashboardIconName =
   | "returns"
   | "ecommerce-analytics"
   | "storefront"
+  | "payments"
   | "team"
   | "settings";
 
@@ -162,6 +163,12 @@ const iconContent: Record<DashboardIconName, ReactNode> = {
       <path d="M3 9l1-5h16l1 5" />
       <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
       <path d="M5 12v8h14v-8" />
+    </>
+  ),
+  payments: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M2 10h20" />
     </>
   ),
   settings: (

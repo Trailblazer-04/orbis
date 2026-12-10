@@ -2,13 +2,61 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { placeStorefrontOrderAction } from "@/app/store/[slug]/actions";
+import {
+  completeSandboxPaymentAction,
+  placeStorefrontOrderAction,
+  recordRazorpayFailureAction,
+  verifyRazorpayCheckoutAction,
+  type RazorpayCheckoutPayload,
+} from "@/app/store/[slug]/actions";
 import type {
   StorefrontProductItem,
   StorefrontSettingsRecord,
 } from "@/lib/validations/ecommerce";
 
+declare global {
+  interface Window {
+    Razorpay?: new (options: {
+      key: string;
+      amount: number;
+      currency: string;
+      name: string;
+      description: string;
+      order_id: string;
+      prefill?: { name?: string; email?: string; contact?: string };
+      handler: (response: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }) => void;
+      modal?: { ondismiss?: () => void };
+    }) => {
+      on: (
+        event: string,
+        handler: (response: {
+          error?: { description?: string; metadata?: { payment_id?: string } };
+        }) => void,
+      ) => void;
+      open: () => void;
+    };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 type PublicStorefrontProps = {
+  initialBanner?: string | null;
   settings: StorefrontSettingsRecord;
   products: StorefrontProductItem[];
 };
@@ -23,6 +71,7 @@ function formatCurrency(value: number) {
 }
 
 export function PublicStorefront({
+  initialBanner = null,
   settings,
   products,
 }: PublicStorefrontProps) {
@@ -52,6 +101,13 @@ export function PublicStorefront({
     orderNumber: string;
     totalAmount: number;
     paymentStatus: string;
+  } | null>(null);
+  const [sandboxChallenge, setSandboxChallenge] = useState<{
+    businessId: string;
+    transactionId: string;
+    transactionNumber: string;
+    orderNumber: string;
+    totalAmount: number;
   } | null>(null);
 
   const categories = useMemo(
@@ -168,12 +224,143 @@ export function PublicStorefront({
         return;
       }
 
+      if (result.razorpayCheckout) {
+        const loaded = await loadRazorpayScript();
+        if (!loaded || !window.Razorpay) {
+          setErrorMessage(
+            "Unable to load Razorpay Checkout. Please try again.",
+          );
+          return;
+        }
+        openRazorpayModal(result.razorpayCheckout);
+        setCart({});
+        return;
+      }
+
+      if (
+        result.requiresSandboxVerification &&
+        result.businessId &&
+        result.transactionId
+      ) {
+        setSandboxChallenge({
+          businessId: result.businessId,
+          transactionId: result.transactionId,
+          transactionNumber: result.transactionNumber ?? "TXN",
+          orderNumber: result.orderNumber,
+          totalAmount: result.totalAmount,
+        });
+        setCart({});
+        return;
+      }
+
       setConfirmation({
         orderNumber: result.orderNumber,
         totalAmount: result.totalAmount,
         paymentStatus: result.paymentStatus,
       });
       setCart({});
+      setIdempotencyKey(
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random()}`,
+      );
+      router.refresh();
+    });
+  }
+
+  function openRazorpayModal(payload: RazorpayCheckoutPayload) {
+    if (!window.Razorpay) return;
+    const rzp = new window.Razorpay({
+      key: payload.keyId,
+      amount: payload.amountSubunits,
+      currency: payload.currency,
+      name: settings.storeName,
+      description: `Order ${payload.orderNumber} (${payload.transactionNumber})`,
+      order_id: payload.razorpayOrderId,
+      prefill: {
+        name: customerName,
+        email: customerEmail,
+        contact: customerPhone,
+      },
+      handler: (response) => {
+        startTransition(async () => {
+          const verified = await verifyRazorpayCheckoutAction({
+            storeSlug: settings.storeSlug,
+            businessId: payload.businessId,
+            transactionId: payload.transactionId,
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature,
+          });
+          if (!verified.success) {
+            setErrorMessage(verified.message);
+            return;
+          }
+          setConfirmation({
+            orderNumber: payload.orderNumber,
+            totalAmount: payload.totalAmount,
+            paymentStatus: "paid",
+          });
+          setIdempotencyKey(
+            typeof crypto !== "undefined" && "randomUUID" in crypto
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random()}`,
+          );
+          router.refresh();
+        });
+      },
+      modal: {
+        ondismiss: () => {
+          setErrorMessage(
+            `Checkout closed for ${payload.orderNumber}. Order remains pending until paid.`,
+          );
+        },
+      },
+    });
+
+    rzp.on("payment.failed", (failure) => {
+      void recordRazorpayFailureAction({
+        storeSlug: settings.storeSlug,
+        businessId: payload.businessId,
+        transactionId: payload.transactionId,
+        razorpayPaymentId: failure.error?.metadata?.payment_id,
+        reason: failure.error?.description ?? "Payment failed in Razorpay.",
+      });
+      setErrorMessage(
+        failure.error?.description ??
+          `Payment failed for ${payload.orderNumber}.`,
+      );
+    });
+
+    rzp.open();
+  }
+
+  function handleSandboxOutcome(outcome: "succeeded" | "failed") {
+    if (!sandboxChallenge || isPending) return;
+    setErrorMessage("");
+    startTransition(async () => {
+      const res = await completeSandboxPaymentAction({
+        storeSlug: settings.storeSlug,
+        businessId: sandboxChallenge.businessId,
+        transactionId: sandboxChallenge.transactionId,
+        outcome,
+      });
+      if (!res.success) {
+        setErrorMessage(res.message);
+        return;
+      }
+      if (outcome === "succeeded") {
+        setConfirmation({
+          orderNumber: sandboxChallenge.orderNumber,
+          totalAmount: sandboxChallenge.totalAmount,
+          paymentStatus: "paid",
+        });
+      } else {
+        setErrorMessage(
+          `Sandbox payment failed for ${sandboxChallenge.orderNumber}. Order remains unpaid.`,
+        );
+      }
+      setSandboxChallenge(null);
       setIdempotencyKey(
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
@@ -217,6 +404,44 @@ export function PublicStorefront({
           </div>
         </div>
       </header>
+
+      {initialBanner && !confirmation ? (
+        <div className="settings-alert settings-alert-success" role="status">
+          {initialBanner}
+        </div>
+      ) : null}
+
+      {sandboxChallenge ? (
+        <section className="customers-card" role="region" aria-label="Sandbox Payment Verification">
+          <div className="customers-card-header">
+            <div>
+              <h2>Sandbox Payment Verification · {sandboxChallenge.orderNumber}</h2>
+              <p className="settings-card-subtitle">
+                Transaction {sandboxChallenge.transactionNumber} · Amount:{" "}
+                {formatCurrency(sandboxChallenge.totalAmount)}
+              </p>
+            </div>
+          </div>
+          <div className="customers-filters">
+            <button
+              className="customer-primary-button"
+              disabled={isPending}
+              onClick={() => handleSandboxOutcome("succeeded")}
+              type="button"
+            >
+              {isPending ? "Verifying..." : "Authorize Test Payment (Success)"}
+            </button>
+            <button
+              className="customer-danger-button"
+              disabled={isPending}
+              onClick={() => handleSandboxOutcome("failed")}
+              type="button"
+            >
+              Simulate Declined Card (Failure)
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {confirmation ? (
         <div className="settings-alert settings-alert-success" role="status">

@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
 import {
+  createRazorpayRefund,
+  isRazorpayConfigured,
+} from "@/lib/payments/razorpay";
+import {
   createReturnSchema,
   returnStatusSchema,
   type ReturnStatus,
@@ -62,6 +66,7 @@ function revalidateReturnsPaths() {
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/returns");
   revalidatePath("/dashboard/orders");
+  revalidatePath("/dashboard/payments");
   revalidatePath("/dashboard/inventory");
   revalidatePath("/dashboard/products");
   revalidatePath("/dashboard/ecommerce-analytics");
@@ -137,17 +142,63 @@ export async function transitionOrderReturnAction(
     return { success: false, message: manager.error };
   }
 
-  const { error } = await manager.supabase.rpc("transition_order_return", {
-    p_business_id: manager.businessId,
-    p_return_id: idCheck.data,
-    p_next_status: statusCheck.data,
-  });
+  const { data: updatedReturn, error } = await manager.supabase.rpc(
+    "transition_order_return",
+    {
+      p_business_id: manager.businessId,
+      p_return_id: idCheck.data,
+      p_next_status: statusCheck.data,
+    },
+  );
 
   if (error) {
     return {
       success: false,
       message: error.message ?? "Could not update return status.",
     };
+  }
+
+  if (statusCheck.data === "refunded" && updatedReturn) {
+    const { data: txn } = await manager.supabase
+      .from("payment_transactions")
+      .select("*")
+      .eq("business_id", manager.businessId)
+      .eq("order_id", updatedReturn.order_id)
+      .in("status", ["succeeded", "partially_refunded"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (txn) {
+      const remaining = Math.max(
+        0,
+        Number(txn.amount) - Number(txn.refunded_amount),
+      );
+      const refundAmt = Math.min(remaining, Number(updatedReturn.refund_amount));
+      if (refundAmt > 0) {
+        if (
+          txn.provider === "razorpay" &&
+          txn.provider_reference?.startsWith("pay_") &&
+          isRazorpayConfigured()
+        ) {
+          try {
+            await createRazorpayRefund({
+              paymentId: txn.provider_reference,
+              amount: refundAmt,
+            });
+          } catch {
+            // Keep return refunded locally if Razorpay refund call fails
+          }
+        }
+        await manager.supabase.rpc("record_payment_transaction_status", {
+          p_business_id: manager.businessId,
+          p_transaction_id: txn.id,
+          p_next_status:
+            refundAmt >= remaining ? "refunded" : "partially_refunded",
+          p_refund_amount: refundAmt,
+        });
+      }
+    }
   }
 
   revalidateReturnsPaths();

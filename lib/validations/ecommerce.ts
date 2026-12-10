@@ -254,3 +254,62 @@ export interface StorefrontProductItem {
   imageUrl: string | null;
   storeDescription: string | null;
 }
+
+export const paymentGatewayProviderSchema = z.enum(["sandbox", "razorpay"]);
+export type PaymentGatewayProvider = z.infer<typeof paymentGatewayProviderSchema>;
+
+export const paymentTransactionStatusSchema = z.enum([
+  "pending",
+  "succeeded",
+  "failed",
+  "refunded",
+  "partially_refunded",
+]);
+export type PaymentTransactionStatus = z.infer<typeof paymentTransactionStatusSchema>;
+
+export const paymentGatewayConfigSchema = z.object({
+  provider: paymentGatewayProviderSchema,
+  isEnabled: z.boolean(),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Use a 3-letter currency code (e.g. USD)."),
+  sandboxMode: z.boolean(),
+});
+
+export interface PaymentGatewayConfigRecord {
+  businessId: string;
+  provider: PaymentGatewayProvider;
+  isEnabled: boolean;
+  currency: string;
+  sandboxMode: boolean;
+}
+
+export interface PaymentTransactionRecord {
+  id: string;
+  businessId: string;
+  transactionNumber: string;
+  orderId: string;
+  orderNumber: string;
+  customerName: string;
+  provider: PaymentGatewayProvider;
+  providerReference: string | null;
+  amount: number;
+  refundedAmount: number;
+  currency: string;
+  status: PaymentTransactionStatus;
+  failureReason: string | null;
+  paidAt: string | null;
+  failedAt: string | null;
+  refundedAt: string | null;
+  createdAt: string;
+}
+
+export interface PaymentWebhookEventRecord {
+  id: string;
+  provider: PaymentGatewayProvider;
+  providerEventId: string;
+  eventType: string;
+  processedAt: string;
+}
