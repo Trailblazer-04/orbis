@@ -13,7 +13,7 @@ const numberFormatter = new Intl.NumberFormat("en-US");
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
   }).format(value);
 }
 
@@ -125,7 +125,7 @@ export function AgencyOverview({
         <article className="stat-card">
           <div className="stat-card-top">
             <span className="stat-icon violet">
-              <span aria-hidden="true">$</span>
+              <span aria-hidden="true">₹</span>
             </span>
           </div>
           <p className="stat-label">Campaign budgets</p>

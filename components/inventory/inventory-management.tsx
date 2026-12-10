@@ -26,7 +26,7 @@ type MovementDialog = {
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
@@ -81,7 +81,7 @@ function SummaryCard({
     <article className={`inventory-summary-card inventory-summary-${tone}`}>
       <span className="inventory-summary-icon">
         {icon === "overview" ? (
-          <span aria-hidden="true">$</span>
+          <span aria-hidden="true">₹</span>
         ) : (
           <DashboardIcon name={icon} />
         )}

@@ -20,7 +20,7 @@ type ProductDialog =
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -459,7 +459,7 @@ function SummaryCard({
     <article className="product-summary-card">
       <span className={`product-summary-icon ${tone}`}>
         {icon === "revenue" ? (
-          <span aria-hidden="true">$</span>
+          <span aria-hidden="true">₹</span>
         ) : (
           <DashboardIcon name={icon} />
         )}
@@ -779,7 +779,7 @@ function ProductDialog({
               <div className="form-field">
                 <label htmlFor="product-selling-price">Selling price</label>
                 <div className="price-input-wrap">
-                  <span aria-hidden="true">$</span>
+                  <span aria-hidden="true">₹</span>
                   <input
                     aria-invalid={Boolean(fieldErrors?.sellingPrice)}
                     defaultValue={
@@ -805,7 +805,7 @@ function ProductDialog({
               <div className="form-field">
                 <label htmlFor="product-cost-price">Cost price</label>
                 <div className="price-input-wrap">
-                  <span aria-hidden="true">$</span>
+                  <span aria-hidden="true">₹</span>
                   <input
                     aria-invalid={Boolean(fieldErrors?.costPrice)}
                     defaultValue={

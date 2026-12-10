@@ -69,7 +69,7 @@ type CustomerDialog =
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {

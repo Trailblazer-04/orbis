@@ -47,7 +47,7 @@ const machineStatusLabels: Record<MachineStatus, string> = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -925,7 +925,7 @@ export function WorkforceMachinesManagement({
               </div>
 
               <label className="form-field">
-                <span>Hourly operating cost (USD)</span>
+                <span>Hourly operating cost (INR)</span>
                 <input
                   min={0}
                   onChange={(event) => setMHourlyCost(event.target.value)}
@@ -1051,7 +1051,7 @@ export function WorkforceMachinesManagement({
                   </select>
                 </label>
                 <label className="form-field">
-                  <span>Hourly rate (USD)</span>
+                  <span>Hourly rate (INR)</span>
                   <input
                     min={0}
                     onChange={(event) => setWHourlyRate(event.target.value)}

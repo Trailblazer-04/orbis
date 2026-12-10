@@ -3,10 +3,85 @@ import type { DashboardOverviewMetrics } from "@/lib/validations/dashboard-overv
 const chartWidth = 700;
 const chartTop = 20;
 const chartBottom = 190;
-const monthFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  timeZone: "UTC",
-});
+
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$",
+  INR: "₹",
+  EUR: "€",
+  GBP: "£",
+  CAD: "CA$",
+  AUD: "A$",
+  SGD: "S$",
+};
+
+function roundCoord(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function formatMonthLabel(monthValue: string): string {
+  const match = /^(\d{4})-(\d{2})/.exec(monthValue.trim());
+  if (!match) {
+    return monthValue;
+  }
+  const monthIndex = Number.parseInt(match[2], 10) - 1;
+  return MONTH_NAMES[monthIndex] ?? monthValue;
+}
+
+function getCurrencyPrefix(currency: string): string {
+  const code = currency.trim().toUpperCase();
+  return CURRENCY_SYMBOLS[code] ?? `${code} `;
+}
+
+function formatGrouping(integerPart: string): string {
+  return integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function formatExactCurrency(amount: number, currency: string): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  const sign = safe < 0 ? "-" : "";
+  const abs = Math.abs(safe);
+  const fixed = abs.toFixed(2);
+  const [intPart, decPart] = fixed.split(".");
+  return `${sign}${getCurrencyPrefix(currency)}${formatGrouping(intPart)}.${decPart}`;
+}
+
+function formatCompactCurrency(amount: number, currency: string): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  const sign = safe < 0 ? "-" : "";
+  const abs = Math.abs(safe);
+  const prefix = getCurrencyPrefix(currency);
+
+  const units: [number, string][] = [
+    [1_000_000_000, "B"],
+    [1_000_000, "M"],
+    [1_000, "K"],
+  ];
+
+  for (const [threshold, suffix] of units) {
+    if (abs >= threshold) {
+      const scaled = (abs / threshold).toFixed(1).replace(/\.0$/, "");
+      return `${sign}${prefix}${scaled}${suffix}`;
+    }
+  }
+
+  const small = abs.toFixed(1).replace(/\.0$/, "");
+  return `${sign}${prefix}${small}`;
+}
 
 export function SalesOverviewChart({
   data,
@@ -19,13 +94,15 @@ export function SalesOverviewChart({
   const axisMaximum = maxRevenue > 0 ? maxRevenue * 1.15 : 1;
   const points = data.map((point, index) => ({
     ...point,
-    x:
+    x: roundCoord(
       data.length > 1
         ? (index * chartWidth) / (data.length - 1)
         : chartWidth / 2,
-    y:
+    ),
+    y: roundCoord(
       chartBottom -
-      (point.revenue / axisMaximum) * (chartBottom - chartTop),
+        (point.revenue / axisMaximum) * (chartBottom - chartTop),
+    ),
   }));
   const linePath = points
     .map(({ x, y }, index) => `${index === 0 ? "M" : "L"}${x} ${y}`)
@@ -34,12 +111,7 @@ export function SalesOverviewChart({
     ? `${linePath} L${points.at(-1)?.x} ${chartBottom} L${points[0].x} ${chartBottom} Z`
     : "";
   const yLabels = [1, 0.75, 0.5, 0.25, 0].map((step) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      notation: "compact",
-      maximumFractionDigits: 1,
-    }).format(axisMaximum * step),
+    formatCompactCurrency(axisMaximum * step, currency),
   );
 
   return (
@@ -58,8 +130,8 @@ export function SalesOverviewChart({
       >
         <defs>
           <linearGradient id="sales-area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#3b8c68" stopOpacity=".2" />
-            <stop offset="100%" stopColor="#3b8c68" stopOpacity="0" />
+            <stop offset="0%" stopColor="#8b5cf6" stopOpacity=".28" />
+            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[20, 60, 100, 140, 180].map((y) => (
@@ -74,29 +146,26 @@ export function SalesOverviewChart({
         ))}
         <path d={areaPath} fill="url(#sales-area)" />
         <path d={linePath} className="chart-trend-line" />
-        {points.map(({ month, revenue, x, y }) => (
-          <circle
-            key={month}
-            className="chart-point"
-            cx={x}
-            cy={y}
-            r="4"
-          >
-            <title>
-              {monthFormatter.format(new Date(`${month}-01T00:00:00Z`))}:{" "}
-              {new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency,
-              }).format(revenue)}
-            </title>
-          </circle>
-        ))}
+        {points.map(({ month, revenue, x, y }) => {
+          const monthLabel = formatMonthLabel(month);
+          const tooltipText = `${monthLabel}: ${formatExactCurrency(revenue, currency)}`;
+
+          return (
+            <circle
+              key={month}
+              className="chart-point"
+              cx={x}
+              cy={y}
+              r="4"
+            >
+              <title>{tooltipText}</title>
+            </circle>
+          );
+        })}
       </svg>
       <div className="chart-x-labels">
         {points.map(({ month }) => (
-          <span key={month}>
-            {monthFormatter.format(new Date(`${month}-01T00:00:00Z`))}
-          </span>
+          <span key={month}>{formatMonthLabel(month)}</span>
         ))}
       </div>
     </div>

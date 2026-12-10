@@ -24,6 +24,24 @@ declare global {
       description: string;
       order_id: string;
       prefill?: { name?: string; email?: string; contact?: string };
+      config?: {
+        display?: {
+          blocks?: Record<
+            string,
+            {
+              name: string;
+              instruments: Array<{
+                method: string;
+                flows?: string[];
+              }>;
+            }
+          >;
+          sequence?: string[];
+          preferences?: {
+            show_default_blocks?: boolean;
+          };
+        };
+      };
       handler: (response: {
         razorpay_order_id: string;
         razorpay_payment_id: string;
@@ -64,7 +82,7 @@ type PublicStorefrontProps = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -270,6 +288,7 @@ export function PublicStorefront({
 
   function openRazorpayModal(payload: RazorpayCheckoutPayload) {
     if (!window.Razorpay) return;
+    const isTestMode = payload.keyId.startsWith("rzp_test_");
     const rzp = new window.Razorpay({
       key: payload.keyId,
       amount: payload.amountSubunits,
@@ -282,6 +301,29 @@ export function PublicStorefront({
         email: customerEmail,
         contact: customerPhone,
       },
+      ...(isTestMode
+        ? {
+            config: {
+              display: {
+                blocks: {
+                  upi_test: {
+                    name: "UPI (Test VPA & QR)",
+                    instruments: [
+                      {
+                        method: "upi",
+                        flows: ["collect", "qr", "intent"],
+                      },
+                    ],
+                  },
+                },
+                sequence: ["block.upi_test"],
+                preferences: {
+                  show_default_blocks: true,
+                },
+              },
+            },
+          }
+        : {}),
       handler: (response) => {
         startTransition(async () => {
           const verified = await verifyRazorpayCheckoutAction({
@@ -628,7 +670,7 @@ export function PublicStorefront({
                       justifyContent: "space-between",
                       alignItems: "center",
                       gap: "0.5rem",
-                      borderBottom: "1px solid rgba(148,163,184,0.2)",
+                      borderBottom: "1px solid rgba(255,255,255,0.08)",
                       paddingBottom: "0.5rem",
                     }}
                   >

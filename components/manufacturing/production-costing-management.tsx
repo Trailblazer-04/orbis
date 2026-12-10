@@ -70,7 +70,7 @@ const costTypeLabels: Record<ProductionCostType, string> = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -773,7 +773,7 @@ export function ProductionCostingManagement({
                   />
                 </label>
                 <label className="form-field">
-                  <span>Hourly rate (USD)</span>
+                  <span>Hourly rate (INR)</span>
                   <input
                     min={0}
                     onChange={(event) =>
@@ -785,7 +785,7 @@ export function ProductionCostingManagement({
                   />
                 </label>
                 <label className="form-field">
-                  <span>Total amount (USD)</span>
+                  <span>Total amount (INR)</span>
                   <input
                     min={0}
                     onChange={(event) => setAmount(event.target.value)}

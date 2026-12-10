@@ -14,7 +14,7 @@ const numberFormatter = new Intl.NumberFormat("en-US");
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
   }).format(value);
 }
 
@@ -133,7 +133,7 @@ export function ServiceOverview({
         <article className="stat-card">
           <div className="stat-card-top">
             <span className="stat-icon violet">
-              <span aria-hidden="true">$</span>
+              <span aria-hidden="true">₹</span>
             </span>
           </div>
           <p className="stat-label">Completed revenue</p>
@@ -163,7 +163,7 @@ export function ServiceOverview({
           <div className="service-chart-body">
             {hasRevenueTrend ? (
               <SalesOverviewChart
-                currency="USD"
+                currency="INR"
                 data={metrics.revenueTrend}
               />
             ) : (

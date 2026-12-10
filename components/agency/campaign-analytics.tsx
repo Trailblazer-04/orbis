@@ -31,7 +31,7 @@ type MetricDialog =
 const numberFormatter = new Intl.NumberFormat("en-US");
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -723,7 +723,7 @@ function MetricDialogModal({
 
             <div className="service-form-row">
               <div className="form-field">
-                <label htmlFor="met-spend">Spend (USD)</label>
+                <label htmlFor="met-spend">Spend (INR)</label>
                 <input
                   defaultValue={
                     existing ? Number(existing.spend).toFixed(2) : "0.00"
@@ -739,7 +739,7 @@ function MetricDialogModal({
               </div>
 
               <div className="form-field">
-                <label htmlFor="met-rev">Attributed revenue (USD)</label>
+                <label htmlFor="met-rev">Attributed revenue (INR)</label>
                 <input
                   defaultValue={
                     existing

@@ -35,7 +35,7 @@ type StorefrontManagementProps = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -275,7 +275,7 @@ export function StorefrontManagement({
               />
             </label>
             <label className="form-field">
-              <span>Free shipping threshold (USD, optional)</span>
+              <span>Free shipping threshold (INR, optional)</span>
               <input
                 disabled={!canManage}
                 min={0}

@@ -78,7 +78,7 @@ const timeframeLabels: Record<TimeframeKey, string> = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -375,8 +375,8 @@ export function EcommerceAnalyticsDashboard({
             >
               <defs>
                 <linearGradient id="ecom-rev-area" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#3b8c68" stopOpacity=".22" />
-                  <stop offset="100%" stopColor="#3b8c68" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#8b5cf6" stopOpacity=".28" />
+                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[20, 60, 100, 140, 170].map((y) => (

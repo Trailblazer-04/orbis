@@ -76,7 +76,7 @@ type PaymentFilter = PaymentStatus | "all";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -972,7 +972,7 @@ function OrderEditor({
             <strong>{currencyFormatter.format(subtotal)}</strong>
             <label htmlFor="order-discount">Discount</label>
             <div className="order-money-input">
-              <span>$</span>
+              <span>₹</span>
               <input
                 aria-invalid={Boolean(fieldErrors.discountAmount)}
                 id="order-discount"
@@ -995,7 +995,7 @@ function OrderEditor({
             </strong>
             <label htmlFor="order-paid">Amount paid</label>
             <div className="order-money-input">
-              <span>$</span>
+              <span>₹</span>
               <input
                 aria-invalid={Boolean(fieldErrors.amountPaid)}
                 id="order-paid"
@@ -1297,7 +1297,7 @@ function OrderStatusEditor({
         <label className="order-form-field">
           <span>Amount paid</span>
           <div className="order-money-input">
-            <span>$</span>
+            <span>₹</span>
             <input
               max={order.total_amount}
               min={0}

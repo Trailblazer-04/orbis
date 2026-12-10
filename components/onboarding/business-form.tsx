@@ -21,6 +21,11 @@ export function BusinessForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<BusinessOnboardingResult | null>(null);
   const [selectedIndustryKey, setSelectedIndustryKey] = useState("");
+  const orderedIndustryTemplates = [...industryTemplates].sort((a, b) => {
+    if (a.industry_key === "other" && b.industry_key !== "other") return 1;
+    if (b.industry_key === "other" && a.industry_key !== "other") return -1;
+    return a.name.localeCompare(b.name);
+  });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,7 +112,7 @@ export function BusinessForm({
           <option disabled value="">
             Select an industry
           </option>
-          {industryTemplates.map((template) => (
+          {orderedIndustryTemplates.map((template) => (
             <option key={template.industry_key} value={template.industry_key}>
               {template.name}
             </option>

@@ -268,7 +268,7 @@ export function DashboardOverview({
               <div className="stat-card-top">
                 <span className={`stat-icon ${stat.tone}`}>
                   {stat.icon === "revenue" ? (
-                    <span aria-hidden="true">$</span>
+                    <span aria-hidden="true">₹</span>
                   ) : (
                     <DashboardIcon
                       name={stat.icon}

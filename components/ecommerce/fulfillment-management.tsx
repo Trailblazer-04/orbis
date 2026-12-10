@@ -26,7 +26,7 @@ const statusLabels: Record<FulfillmentStatus, string> = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -383,7 +383,7 @@ export function FulfillmentManagement({
                   />
                 </label>
                 <label className="form-field">
-                  <span>Shipping cost (USD)</span>
+                  <span>Shipping cost (INR)</span>
                   <input
                     min={0}
                     onChange={(event) => setShippingCost(event.target.value)}

@@ -31,7 +31,7 @@ type FilterTab = "all" | "unpaid" | "partially_paid" | "paid" | "overdue";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -639,7 +639,7 @@ function InvoiceDialogModal({
 
             <div className="service-form-row">
               <div className="form-field">
-                <label htmlFor="inv-amount">Invoice amount (USD)</label>
+                <label htmlFor="inv-amount">Invoice amount (INR)</label>
                 <input
                   defaultValue={
                     existing ? Number(existing.amount).toFixed(2) : ""

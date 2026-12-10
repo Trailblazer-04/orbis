@@ -206,44 +206,11 @@ export type ConsultingOverviewMetrics = z.infer<
 >;
 
 
-export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
 export type TaskComment = Database["public"]["Tables"]["task_comments"]["Row"];
 export type EngagementInvoice =
   Database["public"]["Tables"]["engagement_invoices"]["Row"];
 
-export const timeEntryIdSchema = z.string().uuid("Invalid time entry.");
 export const invoiceIdSchema = z.string().uuid("Invalid invoice.");
-
-export const startTimerSchema = z.object({
-  engagementId: z.string().uuid("Choose an engagement."),
-  taskId: z
-    .string()
-    .trim()
-    .transform((value) => value || null)
-    .pipe(z.string().uuid("Choose a valid task.").nullable()),
-  description: z
-    .string()
-    .trim()
-    .min(2, "Describe the work you are starting (at least 2 characters).")
-    .max(500, "Description must be 500 characters or fewer."),
-  isBillable: z.boolean(),
-});
-
-export const manualTimeSchema = startTimerSchema.extend({
-  entryDate: z
-    .string()
-    .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
-  hours: z
-    .string()
-    .trim()
-    .regex(/^\d{1,3}(?:\.\d{1,2})?$/, "Enter valid hours (e.g. 1.5).")
-    .transform(Number)
-    .refine(
-      (value) => Number.isFinite(value) && value >= 0.05 && value <= 24,
-      "Hours must be between 0.05 and 24.",
-    ),
-});
 
 export const taskCommentSchema = z.object({
   taskId: z.string().uuid("Invalid task."),

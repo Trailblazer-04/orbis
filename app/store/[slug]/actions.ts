@@ -143,7 +143,7 @@ export async function placeStorefrontOrderAction(
       try {
         const rzpOrder = await createRazorpayOrder({
           amount: Number(result.totalAmount ?? 0),
-          currency: result.currency ?? "USD",
+          currency: result.currency ?? "INR",
           receipt: result.transactionNumber ?? result.orderNumber ?? "ORD",
           notes: {
             business_id: result.businessId,

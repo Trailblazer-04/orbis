@@ -73,7 +73,7 @@ export async function savePaymentGatewayConfigAction(
   const parsed = paymentGatewayConfigSchema.safeParse({
     provider: formData.get("provider"),
     isEnabled: formData.get("isEnabled") === "true",
-    currency: formData.get("currency") ?? "USD",
+    currency: formData.get("currency") ?? "INR",
     sandboxMode: formData.get("sandboxMode") === "true",
   });
 

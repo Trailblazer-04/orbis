@@ -43,7 +43,7 @@ export default async function DashboardLayout({
   const workspaces = context.memberships.flatMap((membership) => {
     const name = businessById.get(membership.business_id);
     return name
-      ? [{ id: membership.business_id, name }]
+      ? [{ id: membership.business_id, name, role: membership.role }]
       : [];
   });
   const enabledModuleSet = new Set(context.enabledModuleKeys);

@@ -74,7 +74,7 @@ export default async function PaymentsPage() {
         businessId: context.businessId,
         provider: "sandbox",
         isEnabled: true,
-        currency: "USD",
+        currency: "INR",
         sandboxMode: true,
       };
 

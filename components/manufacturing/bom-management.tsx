@@ -239,7 +239,7 @@ export function BomManagement({
                               <strong>${recipeCost.toFixed(2)}</strong>
                               {marginPct !== null ? (
                                 <small>
-                                  {marginPct.toFixed(1)}% margin (price $
+                                  {marginPct.toFixed(1)}% margin (price ₹
                                   {sell.toFixed(2)})
                                 </small>
                               ) : null}

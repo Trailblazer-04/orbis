@@ -56,15 +56,6 @@ export const moduleRegistry = [
     core: false,
   },
   {
-    key: "time-tracking",
-    name: "Time Tracking",
-    description: "Track billable hours on engagements and tasks with timers or manual logs.",
-    icon: "time-tracking",
-    route: "/dashboard/time-tracking",
-    availabilityRequirements: ["engagements"],
-    core: false,
-  },
-  {
     key: "invoices",
     name: "Invoices",
     description: "Issue multiple invoices per engagement, track due dates, and record payments.",

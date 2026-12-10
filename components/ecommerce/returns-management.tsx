@@ -43,7 +43,7 @@ const statusLabels: Record<ReturnStatus, string> = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -519,7 +519,7 @@ export function ReturnsManagement({
                 </label>
 
                 <label className="form-field">
-                  <span>Refund amount (USD)</span>
+                  <span>Refund amount (INR)</span>
                   <input
                     min={0}
                     onChange={(event) => setRefundAmount(event.target.value)}

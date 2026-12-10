@@ -17,7 +17,7 @@ type ServiceDialog =
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 function formatDuration(minutes: number) {
@@ -491,7 +491,7 @@ function ServiceDialogModal({
               </div>
 
               <div className="form-field">
-                <label htmlFor="service-price">Price (USD)</label>
+                <label htmlFor="service-price">Price (INR)</label>
                 <input
                   defaultValue={
                     existing ? Number(existing.price).toFixed(2) : ""

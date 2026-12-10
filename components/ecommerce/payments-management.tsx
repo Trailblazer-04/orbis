@@ -32,7 +32,7 @@ const statusLabels: Record<PaymentTransactionStatus, string> = {
   partially_refunded: "Partially Refunded",
 };
 
-function formatCurrency(value: number, currency = "USD") {
+function formatCurrency(value: number, currency = "INR") {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
@@ -191,7 +191,7 @@ export function PaymentsManagement({
     ) {
       setFeedback({
         type: "error",
-        message: `Enter a refund amount between $0.01 and ${formatCurrency(remaining, refundTarget.currency)}.`,
+        message: `Enter a refund amount between ₹0.01 and ${formatCurrency(remaining, refundTarget.currency)}.`,
       });
       return;
     }

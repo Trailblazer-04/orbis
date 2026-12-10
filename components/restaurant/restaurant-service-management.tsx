@@ -29,7 +29,7 @@ const serviceLabels: Record<RestaurantServiceType, string> = {
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -431,7 +431,7 @@ export function RestaurantServiceManagement({
                   />
                 </label>
                 <label className="form-field">
-                  <span>Default service/delivery fee (USD)</span>
+                  <span>Default service/delivery fee (INR)</span>
                   <input
                     min={0}
                     onChange={(event) => setCfgFee(event.target.value)}
@@ -528,7 +528,7 @@ export function RestaurantServiceManagement({
               ) : null}
 
               <label className="form-field">
-                <span>Service / delivery fee (USD)</span>
+                <span>Service / delivery fee (INR)</span>
                 <input
                   min={0}
                   onChange={(event) => setOrdFee(event.target.value)}

@@ -38,7 +38,7 @@ type FilterTab =
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -698,7 +698,7 @@ function EngagementDialogModal({
 
             <div className="service-form-row">
               <div className="form-field">
-                <label htmlFor="eng-fee">Engagement fee (USD)</label>
+                <label htmlFor="eng-fee">Engagement fee (INR)</label>
                 <input
                   defaultValue={
                     existing ? Number(existing.fee_amount).toFixed(2) : "0.00"

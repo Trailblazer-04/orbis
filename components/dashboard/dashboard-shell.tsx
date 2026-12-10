@@ -17,7 +17,7 @@ type DashboardShellProps = {
   canManageModules: boolean;
   modules: readonly ModuleDefinition[];
   userName: string;
-  workspaces: { id: string; name: string }[];
+  workspaces: { id: string; name: string; role: "owner" | "admin" | "member" }[];
   children: ReactNode;
 };
 

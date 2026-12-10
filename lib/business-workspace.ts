@@ -34,6 +34,7 @@ type WorkspaceContextResult =
       membership: WorkspaceMembership;
       memberships: WorkspaceMembership[];
       businessId: string;
+      hasExplicitSelection: boolean;
       enabledModuleKeys: string[];
     };
 
@@ -77,9 +78,11 @@ export async function getActiveBusinessContext(
 
   const cookieStore = await cookies();
   const selectedBusinessId = cookieStore.get(ACTIVE_BUSINESS_COOKIE)?.value;
-  const membership =
-    memberships.find((item) => item.business_id === selectedBusinessId) ??
-    memberships[0];
+  const matchedMembership = memberships.find(
+    (item) => item.business_id === selectedBusinessId,
+  );
+  const hasExplicitSelection = Boolean(matchedMembership);
+  const membership = matchedMembership ?? memberships[0];
   const [businessResult, enabledModulesResult, activeModulesResult] =
     await Promise.all([
       supabase
@@ -158,6 +161,7 @@ export async function getActiveBusinessContext(
     membership,
     memberships,
     businessId: membership.business_id,
+    hasExplicitSelection,
     enabledModuleKeys,
   };
 }

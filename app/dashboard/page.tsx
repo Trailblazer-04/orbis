@@ -7,6 +7,10 @@ import {
 } from "@/components/dashboard/dashboard-overview";
 import { ManufacturingOverview } from "@/components/dashboard/manufacturing-overview";
 import { ServiceOverview } from "@/components/dashboard/service-overview";
+import {
+  WorkspaceChooser,
+  type WorkspaceChoice,
+} from "@/components/dashboard/workspace-chooser";
 import { agencyOverviewMetricsSchema } from "@/lib/validations/agency";
 import { consultingOverviewMetricsSchema } from "@/lib/validations/consulting";
 import { manufacturingOverviewMetricsSchema } from "@/lib/validations/manufacturing";
@@ -33,6 +37,34 @@ export default async function DashboardPage() {
   }
 
   const { supabase, businessId } = context;
+
+  if (context.memberships.length > 1 && !context.hasExplicitSelection) {
+    const businessIds = context.memberships.map((m) => m.business_id);
+    const { data: businesses } = await supabase
+      .from("businesses")
+      .select("id, name, industry_key")
+      .in("id", businessIds);
+
+    const byId = new Map((businesses ?? []).map((b) => [b.id, b]));
+    const choices: WorkspaceChoice[] = context.memberships.flatMap((m) => {
+      const b = byId.get(m.business_id);
+      return b
+        ? [
+            {
+              id: b.id,
+              name: b.name,
+              industryKey: b.industry_key,
+              role: m.role,
+            },
+          ]
+        : [];
+    });
+
+    if (choices.length > 1) {
+      return <WorkspaceChooser workspaces={choices} />;
+    }
+  }
+
   const enabledModules = new Set(context.enabledModuleKeys);
   const isManufacturingOverview =
     enabledModules.has("production") && !enabledModules.has("orders");

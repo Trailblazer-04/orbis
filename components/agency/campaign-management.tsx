@@ -34,7 +34,7 @@ type FilterTab =
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -622,7 +622,7 @@ function CampaignDialogModal({
 
           <div className="service-form-row">
             <div className="form-field">
-              <label htmlFor="cmp-budget">Budget (USD)</label>
+              <label htmlFor="cmp-budget">Budget (INR)</label>
               <input
                 defaultValue={
                   existing ? Number(existing.budget).toFixed(2) : "0.00"

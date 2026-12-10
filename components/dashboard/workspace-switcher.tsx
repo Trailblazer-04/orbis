@@ -8,12 +8,19 @@ import { switchActiveBusiness } from "@/app/dashboard/workspace-actions";
 type WorkspaceOption = {
   id: string;
   name: string;
+  role: "owner" | "admin" | "member";
 };
 
 type WorkspaceSwitcherProps = {
   activeBusinessId: string;
   workspaces: WorkspaceOption[];
 };
+
+function formatRoleLabel(role: WorkspaceOption["role"]) {
+  if (role === "owner") return "Owner";
+  if (role === "admin") return "Admin";
+  return "Member";
+}
 
 export function WorkspaceSwitcher({
   activeBusinessId,
@@ -28,6 +35,8 @@ export function WorkspaceSwitcher({
   useEffect(() => {
     setSelectedBusinessId(activeBusinessId);
   }, [activeBusinessId]);
+
+  const activeWorkspace = workspaces.find((w) => w.id === selectedBusinessId);
 
   function handleChange(businessId: string) {
     setSelectedBusinessId(businessId);
@@ -47,9 +56,16 @@ export function WorkspaceSwitcher({
 
   return (
     <div className="workspace-switcher">
-      <label className="sidebar-business-label" htmlFor="workspace-select">
-        BUSINESS WORKSPACE
-      </label>
+      <div className="workspace-switcher-header">
+        <label className="sidebar-business-label" htmlFor="workspace-select">
+          BUSINESS WORKSPACE
+        </label>
+        {activeWorkspace && (
+          <span className="workspace-role-pill">
+            {formatRoleLabel(activeWorkspace.role)}
+          </span>
+        )}
+      </div>
       <select
         aria-label="Switch business workspace"
         disabled={isPending}
@@ -59,7 +75,7 @@ export function WorkspaceSwitcher({
       >
         {workspaces.map((workspace) => (
           <option key={workspace.id} value={workspace.id}>
-            {workspace.name}
+            {workspace.name} ({formatRoleLabel(workspace.role)})
           </option>
         ))}
       </select>
@@ -69,7 +85,7 @@ export function WorkspaceSwitcher({
         </p>
       )}
       <Link className="workspace-create-link" href="/dashboard/workspaces/new">
-        + Create a business
+        + Create or join business
       </Link>
     </div>
   );

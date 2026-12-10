@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { BusinessForm } from "@/components/onboarding/business-form";
+import { OnboardingHub } from "@/components/onboarding/onboarding-hub";
 import { createClient } from "@/lib/supabase/server";
+import { getPendingInvitationsForEmail } from "@/lib/team-invitations";
 
 export default async function OnboardingPage() {
   const supabase = await createClient();
@@ -29,11 +30,15 @@ export default async function OnboardingPage() {
     redirect("/dashboard");
   }
 
-  const { data: industryTemplates, error: templatesError } = await supabase
-    .from("industry_templates")
-    .select("industry_key, name, description")
-    .eq("is_active", true)
-    .order("name");
+  const [{ data: industryTemplates, error: templatesError }, pendingInvitations] =
+    await Promise.all([
+      supabase
+        .from("industry_templates")
+        .select("industry_key, name, description")
+        .eq("is_active", true)
+        .order("name"),
+      getPendingInvitationsForEmail(user.email),
+    ]);
 
   if (templatesError) {
     throw templatesError;
@@ -53,14 +58,21 @@ export default async function OnboardingPage() {
 
       <section className="onboarding-content">
         <p className="onboarding-eyebrow">Welcome to Orbis</p>
-        <h1>Let&apos;s set up your business.</h1>
+        <h1>
+          {pendingInvitations.length > 0
+            ? "Join your team or create a workspace."
+            : "Choose how you want to get started."}
+        </h1>
         <p className="onboarding-intro">
-          Add a few details to create your workspace. You can update them later.
+          Create a new business workspace as an owner, or join an existing
+          business with your invitation.
         </p>
 
-        <div className="onboarding-card">
-          <BusinessForm industryTemplates={industryTemplates ?? []} />
-        </div>
+        <OnboardingHub
+          industryTemplates={industryTemplates ?? []}
+          pendingInvitations={pendingInvitations}
+          userEmail={user.email ?? ""}
+        />
       </section>
     </main>
   );

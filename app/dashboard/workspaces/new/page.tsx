@@ -1,14 +1,28 @@
 import Link from "next/link";
-import { BusinessForm } from "@/components/onboarding/business-form";
+import { redirect } from "next/navigation";
+import { OnboardingHub } from "@/components/onboarding/onboarding-hub";
 import { createClient } from "@/lib/supabase/server";
+import { getPendingInvitationsForEmail } from "@/lib/team-invitations";
 
 export default async function NewBusinessPage() {
   const supabase = await createClient();
-  const { data: industryTemplates, error } = await supabase
-    .from("industry_templates")
-    .select("industry_key, name, description")
-    .eq("is_active", true)
-    .order("name");
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const [{ data: industryTemplates, error }, pendingInvitations] =
+    await Promise.all([
+      supabase
+        .from("industry_templates")
+        .select("industry_key, name, description")
+        .eq("is_active", true)
+        .order("name"),
+      getPendingInvitationsForEmail(user.email),
+    ]);
 
   if (error) {
     throw error;
@@ -19,17 +33,19 @@ export default async function NewBusinessPage() {
       <Link className="workspace-create-back" href="/dashboard">
         Back to dashboard
       </Link>
-      <p className="onboarding-eyebrow">New workspace</p>
-      <h1>Create another business.</h1>
+      <p className="onboarding-eyebrow">Workspaces</p>
+      <h1>Create or join a business.</h1>
       <p className="onboarding-intro">
-        Set up a separate workspace for another business you manage.
+        Start a new workspace you own, or accept an invitation to join another
+        business—your existing workspaces stay intact.
       </p>
-      <div className="onboarding-card">
-        <BusinessForm
-          industryTemplates={industryTemplates ?? []}
-          submitLabel="Create business"
-        />
-      </div>
+      <OnboardingHub
+        createSubmitLabel="Create business"
+        industryTemplates={industryTemplates ?? []}
+        pendingInvitations={pendingInvitations}
+        showLaterLink={false}
+        userEmail={user.email ?? ""}
+      />
     </section>
   );
 }

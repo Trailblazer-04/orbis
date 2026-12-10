@@ -84,7 +84,7 @@ const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -580,8 +580,8 @@ export function RestaurantAnalyticsDashboard({
                     y1="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#3b8c68" stopOpacity=".22" />
-                    <stop offset="100%" stopColor="#3b8c68" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#8b5cf6" stopOpacity=".28" />
+                    <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 {[20, 60, 100, 140, 170].map((y) => (
@@ -616,7 +616,7 @@ export function RestaurantAnalyticsDashboard({
                   display: "flex",
                   justifyContent: "space-between",
                   fontSize: "0.78rem",
-                  color: "var(--muted-foreground, #64748b)",
+                  color: "var(--muted, #9ca3af)",
                   marginTop: "0.5rem",
                 }}
               >
@@ -666,7 +666,7 @@ export function RestaurantAnalyticsDashboard({
                     style={{
                       height: "8px",
                       borderRadius: "999px",
-                      background: "rgba(148, 163, 184, 0.2)",
+                      background: "rgba(255, 255, 255, 0.08)",
                       overflow: "hidden",
                     }}
                   >
@@ -674,7 +674,7 @@ export function RestaurantAnalyticsDashboard({
                       style={{
                         height: "100%",
                         width: `${widthPct}%`,
-                        background: "#3b8c68",
+                        background: "#8b5cf6",
                         borderRadius: "999px",
                       }}
                     />

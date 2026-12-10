@@ -51,7 +51,7 @@ type FilterTab =
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "USD",
+  currency: "INR",
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -606,7 +606,7 @@ function AppointmentDialogModal({
 
             <div className="form-field">
               <label htmlFor="appointment-status-paid">
-                Amount paid (USD, max {Number(existing.price).toFixed(2)})
+                Amount paid (INR, max {Number(existing.price).toFixed(2)})
               </label>
               <input
                 defaultValue={Number(existing.amount_paid).toFixed(2)}
