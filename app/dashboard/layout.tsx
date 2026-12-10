@@ -76,6 +76,14 @@ export default async function DashboardLayout({
             "Define recipe ingredients and unit costs for menu items.",
         };
       }
+      if (module.key === "orders") {
+        return {
+          ...module,
+          name: "Orders & Kitchen",
+          description:
+            "Manage dine-in, takeaway, and delivery orders, billing, and kitchen preparation.",
+        };
+      }
       return module;
     });
 

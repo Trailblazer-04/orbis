@@ -17,6 +17,7 @@ type KitchenManagementProps = {
   loadError: string | null;
   tickets: KitchenTicketRecord[];
   staffNames: string[];
+  embedded?: boolean;
 };
 
 type QueueFilter =
@@ -65,6 +66,7 @@ export function KitchenManagement({
   loadError,
   tickets,
   staffNames,
+  embedded = false,
 }: KitchenManagementProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -252,23 +254,25 @@ export function KitchenManagement({
   }
 
   return (
-    <div className="settings-page">
-      <div className="service-page-header">
-        <div>
-          <p className="eyebrow">Restaurant Kitchen Display</p>
-          <h1 className="settings-title">Kitchen & Order Management</h1>
-          <p className="settings-subtitle">
-            Track live customer orders from placement through preparation,
-            ready-to-serve, and completion with priority routing and delay
-            alerts.
-          </p>
+    <div className={embedded ? "kitchen-embedded-wrap" : "settings-page"}>
+      {!embedded && (
+        <div className="service-page-header">
+          <div>
+            <p className="eyebrow">Restaurant Kitchen Display</p>
+            <h1 className="settings-title">Kitchen &amp; Order Management</h1>
+            <p className="settings-subtitle">
+              Track live customer orders from placement through preparation,
+              ready-to-serve, and completion with priority routing and delay
+              alerts.
+            </p>
+          </div>
+          <div className="customers-filters">
+            <Link className="customer-secondary-button" href="/dashboard/orders">
+              + Place New Order
+            </Link>
+          </div>
         </div>
-        <div className="customers-filters">
-          <Link className="customer-secondary-button" href="/dashboard/orders">
-            + Place New Order
-          </Link>
-        </div>
-      </div>
+      )}
 
       {loadError ? (
         <div className="settings-alert settings-alert-error" role="alert">

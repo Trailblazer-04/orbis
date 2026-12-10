@@ -191,8 +191,11 @@ export function RestaurantServiceManagement({
           <Link className="customer-secondary-button" href="/dashboard/tables">
             Tables
           </Link>
-          <Link className="customer-secondary-button" href="/dashboard/kitchen">
-            Kitchen Queue
+          <Link
+            className="customer-secondary-button"
+            href="/dashboard/orders?tab=kitchen"
+          >
+            Orders &amp; Kitchen
           </Link>
           <Link className="customer-primary-button" href="/dashboard/orders">
             + New Order

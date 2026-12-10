@@ -62,10 +62,10 @@ const previewData: Record<PreviewKey, PreviewSpec> = {
     nav: [
       "Overview",
       "AI Command Center",
-      "Kitchen Queue",
+      "Orders & Kitchen",
       "Tables & Reservations",
       "Restaurant Services",
-      "Inventory & BOM",
+      "Kitchen Stock & Recipes",
     ],
     kpis: [
       { label: "Today's Covers", value: "148", note: "14 of 18 tables occupied" },

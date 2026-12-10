@@ -14,13 +14,17 @@ import {
   saveOrder,
 } from "@/app/dashboard/orders/actions";
 import { DashboardIcon } from "@/components/dashboard/dashboard-icon";
+import { KitchenManagement } from "@/components/restaurant/kitchen-management";
 import type {
   Order,
   OrderItem,
   OrderStatus,
   PaymentStatus,
 } from "@/lib/validations/order";
-import type { RestaurantServiceType } from "@/lib/validations/restaurant";
+import type {
+  KitchenTicketRecord,
+  RestaurantServiceType,
+} from "@/lib/validations/restaurant";
 
 const serviceTypeLabels: Record<RestaurantServiceType, string> = {
   dine_in: "Dine-In",
@@ -226,6 +230,11 @@ export function OrderManagement({
   loadError,
   enabledServiceTypes,
   orderOperationsByOrderId,
+  isRestaurantBusiness = false,
+  kitchenTickets = [],
+  kitchenLoadError = null,
+  staffNames = [],
+  initialTab = "orders",
 }: {
   orders: Order[];
   items: OrderItem[];
@@ -235,9 +244,15 @@ export function OrderManagement({
   loadError: string | null;
   enabledServiceTypes?: RestaurantServiceType[];
   orderOperationsByOrderId?: Record<string, OrderOperationsSummary>;
+  isRestaurantBusiness?: boolean;
+  kitchenTickets?: KitchenTicketRecord[];
+  kitchenLoadError?: string | null;
+  staffNames?: string[];
+  initialTab?: "orders" | "kitchen";
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [items, setItems] = useState(initialItems);
+  const [activeTab, setActiveTab] = useState<"orders" | "kitchen">(initialTab);
   const [dialog, setDialog] = useState<OrderDialog>(null);
   const [search, setSearch] = useState("");
   const [customerFilter, setCustomerFilter] = useState("all");
@@ -337,10 +352,16 @@ export function OrderManagement({
     <section className="orders-page">
       <div className="orders-page-heading">
         <div>
-          <p className="overview-eyebrow">SALES & FULFILLMENT</p>
-          <h1>Orders</h1>
+          <p className="overview-eyebrow">
+            {isRestaurantBusiness
+              ? "RESTAURANT ORDERS & KITCHEN"
+              : "SALES & FULFILLMENT"}
+          </p>
+          <h1>{isRestaurantBusiness ? "Orders & Kitchen" : "Orders"}</h1>
           <p className="orders-page-subtitle">
-            Manage customer orders, payments, and fulfillment in one place.
+            {isRestaurantBusiness
+              ? "Receive dine-in, takeaway, and delivery orders, handle billing, and track kitchen preparation."
+              : "Manage customer orders, payments, and fulfillment in one place."}
           </p>
         </div>
         {canManage && (
@@ -355,6 +376,49 @@ export function OrderManagement({
           </button>
         )}
       </div>
+
+      {isRestaurantBusiness && (
+        <div
+          aria-label="Orders and kitchen queue views"
+          className="restaurant-catalog-tabs"
+          role="tablist"
+        >
+          <button
+            aria-selected={activeTab === "orders"}
+            className={`restaurant-catalog-tab${activeTab === "orders" ? " is-active" : ""}`}
+            onClick={() => setActiveTab("orders")}
+            role="tab"
+            type="button"
+          >
+            Customer Orders &amp; Billing ({orders.length})
+          </button>
+          <button
+            aria-selected={activeTab === "kitchen"}
+            className={`restaurant-catalog-tab${activeTab === "kitchen" ? " is-active" : ""}`}
+            onClick={() => setActiveTab("kitchen")}
+            role="tab"
+            type="button"
+          >
+            Kitchen Preparation Queue (
+            {
+              kitchenTickets.filter((t) =>
+                ["queued", "preparing", "ready"].includes(t.status),
+              ).length
+            }{" "}
+            active)
+          </button>
+        </div>
+      )}
+
+      {isRestaurantBusiness && activeTab === "kitchen" ? (
+        <KitchenManagement
+          embedded
+          loadError={kitchenLoadError}
+          staffNames={staffNames}
+          tickets={kitchenTickets}
+        />
+      ) : (
+        <>
 
       {loadError && (
         <p className="order-page-error" role="alert">
@@ -619,6 +683,8 @@ export function OrderManagement({
           <strong>{orders.length}</strong> orders
         </div>
       </div>
+        </>
+      )}
 
       {dialog?.mode === "create" && (
         <OrderEditor

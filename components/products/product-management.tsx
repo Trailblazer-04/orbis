@@ -42,6 +42,22 @@ const categorySuggestions = [
   "Other",
 ];
 
+const restaurantCategorySuggestions = [
+  "Appetizers & Starters",
+  "Main Course",
+  "Sides & Salads",
+  "Desserts",
+  "Beverages",
+  "Bakery & Breads",
+  "Produce",
+  "Dairy & Eggs",
+  "Meat & Seafood",
+  "Spices & Dry Goods",
+  "Sauces & Bases",
+  "Condiments",
+  "Food & Beverage",
+];
+
 function getStockState(product: Product) {
   if (product.available_stock === 0) return "out-of-stock";
   if (product.available_stock <= product.low_stock_threshold) {
@@ -655,12 +671,25 @@ function ProductDialog({
     }
   }
 
+  const restaurantItemLabel =
+    selectedItemType === "raw_material"
+      ? "ingredient"
+      : selectedItemType === "component"
+        ? "prepared component"
+        : "menu item";
+
   const title = isCreating
-    ? "Add product"
+    ? isRestaurantBusiness
+      ? `Add ${restaurantItemLabel}`
+      : "Add product"
     : isEditing
-      ? "Edit product"
+      ? isRestaurantBusiness
+        ? `Edit ${restaurantItemLabel}`
+        : "Edit product"
       : dialog.mode === "delete"
-        ? "Delete product?"
+        ? isRestaurantBusiness
+          ? `Delete ${restaurantItemLabel}?`
+          : "Delete product?"
         : product?.name ?? "Product details";
 
   return (
@@ -828,7 +857,15 @@ function ProductDialog({
                   id="product-sku"
                   maxLength={64}
                   name="sku"
-                  placeholder="e.g. CER-POUR-01"
+                  placeholder={
+                    isRestaurantBusiness
+                      ? selectedItemType === "raw_material"
+                        ? "e.g. ING-RICE-01"
+                        : selectedItemType === "component"
+                          ? "e.g. PREP-SAUCE-01"
+                          : "e.g. MNU-PASTA-01"
+                      : "e.g. CER-POUR-01"
+                  }
                   required
                 />
                 {fieldErrors?.sku && (
@@ -868,30 +905,50 @@ function ProductDialog({
               )}
 
               <div className="form-field">
-                <label htmlFor="product-category">Category</label>
-                <input
-                  aria-invalid={Boolean(fieldErrors?.category)}
-                  defaultValue={product?.category ?? ""}
-                  id="product-category"
-                  list="product-category-suggestions"
-                  maxLength={60}
-                  name="category"
-                  placeholder={
-                    isRestaurantBusiness
-                      ? selectedItemType === "raw_material"
-                        ? "e.g. Produce, Dairy, Spices"
-                        : selectedItemType === "component"
-                          ? "e.g. Sauces, Doughs, Stocks"
-                          : "e.g. Mains, Starters, Beverages"
-                      : "Choose or enter a category"
-                  }
-                  required
-                />
-                <datalist id="product-category-suggestions">
-                  {categorySuggestions.map((suggestion) => (
-                    <option key={suggestion} value={suggestion} />
-                  ))}
-                </datalist>
+                <label htmlFor="product-category">
+                  {isRestaurantBusiness ? "Food category" : "Category"}
+                </label>
+                {isRestaurantBusiness ? (
+                  <select
+                    aria-invalid={Boolean(fieldErrors?.category)}
+                    defaultValue={product?.category ?? "Main Course"}
+                    id="product-category"
+                    name="category"
+                    required
+                  >
+                    {product?.category &&
+                      !restaurantCategorySuggestions.includes(
+                        product.category,
+                      ) && (
+                        <option value={product.category}>
+                          {product.category}
+                        </option>
+                      )}
+                    {restaurantCategorySuggestions.map((suggestion) => (
+                      <option key={suggestion} value={suggestion}>
+                        {suggestion}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <>
+                    <input
+                      aria-invalid={Boolean(fieldErrors?.category)}
+                      defaultValue={product?.category ?? ""}
+                      id="product-category"
+                      list="product-category-suggestions"
+                      maxLength={60}
+                      name="category"
+                      placeholder="Choose or enter a category"
+                      required
+                    />
+                    <datalist id="product-category-suggestions">
+                      {categorySuggestions.map((suggestion) => (
+                        <option key={suggestion} value={suggestion} />
+                      ))}
+                    </datalist>
+                  </>
+                )}
                 {fieldErrors?.category && (
                   <span className="field-error">{fieldErrors.category}</span>
                 )}
@@ -905,7 +962,11 @@ function ProductDialog({
                   id="product-description"
                   maxLength={1000}
                   name="description"
-                  placeholder="Add product details (optional)"
+                  placeholder={
+                    isRestaurantBusiness
+                      ? "Menu notes, allergens, or storage details (optional)"
+                      : "Add product details (optional)"
+                  }
                   rows={3}
                 />
                 {fieldErrors?.description && (

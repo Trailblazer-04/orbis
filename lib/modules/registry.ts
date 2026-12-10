@@ -191,15 +191,6 @@ export const moduleRegistry = [
     core: false,
   },
   {
-    key: "kitchen",
-    name: "Kitchen & Orders",
-    description: "Manage kitchen order queues, prep status, priorities, and delays.",
-    icon: "kitchen",
-    route: "/dashboard/kitchen",
-    availabilityRequirements: ["orders", "products"],
-    core: false,
-  },
-  {
     key: "tables",
     name: "Tables & Reservations",
     description: "Manage dining floor layout, table availability, walk-ins, and reservations.",

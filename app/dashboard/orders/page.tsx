@@ -4,9 +4,18 @@ import {
   type OrderOperationsSummary,
 } from "@/components/orders/order-management";
 import { getActiveBusinessContext } from "@/lib/business-workspace";
-import type { RestaurantServiceType } from "@/lib/validations/restaurant";
+import type {
+  KitchenTicketItem,
+  KitchenTicketRecord,
+  RestaurantServiceType,
+} from "@/lib/validations/restaurant";
 
-export default async function OrdersPage() {
+export default async function OrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
   const context = await getActiveBusinessContext("orders");
   if (context.status === "unauthenticated") {
     redirect("/login");
@@ -21,6 +30,7 @@ export default async function OrdersPage() {
     throw context.error;
   }
 
+  const isRestaurantBusiness = context.industryKey === "restaurant";
   const isRestaurantServiceEnabled =
     context.enabledModuleKeys.includes("restaurant-services");
   const hasFulfillment = context.enabledModuleKeys.includes("fulfillment");
@@ -35,6 +45,8 @@ export default async function OrdersPage() {
     shipmentsResult,
     paymentsResult,
     returnsResult,
+    kitchenTicketsResult,
+    teamResult,
   ] = await Promise.all([
     context.supabase
       .from("orders")
@@ -49,7 +61,9 @@ export default async function OrdersPage() {
       .order("name", { ascending: true }),
     context.supabase
       .from("products")
-      .select("id, name, sku, selling_price, available_stock, is_active")
+      .select(
+        "id, name, sku, selling_price, available_stock, low_stock_threshold, is_active",
+      )
       .eq("business_id", context.businessId)
       .order("name", { ascending: true }),
     isRestaurantServiceEnabled
@@ -79,6 +93,18 @@ export default async function OrdersPage() {
           .select("order_id, return_number, status, refund_amount")
           .eq("business_id", context.businessId)
           .order("created_at", { ascending: false })
+      : Promise.resolve({ data: null, error: null }),
+    isRestaurantBusiness
+      ? context.supabase
+          .from("kitchen_tickets")
+          .select("*")
+          .eq("business_id", context.businessId)
+          .order("queued_at", { ascending: true })
+      : Promise.resolve({ data: null, error: null }),
+    isRestaurantBusiness
+      ? context.supabase.rpc("get_business_team_members", {
+          p_business_id: context.businessId,
+        })
       : Promise.resolve({ data: null, error: null }),
   ]);
 
@@ -148,6 +174,69 @@ export default async function OrdersPage() {
     orderOperationsByOrderId[r.order_id] = existing;
   }
 
+  const orderById = new Map(
+    (ordersResult.data ?? []).map((order) => [order.id, order]),
+  );
+  const productById = new Map(
+    (productsResult.data ?? []).map((product) => [product.id, product]),
+  );
+  const ticketItemsByOrderId = new Map<string, KitchenTicketItem[]>();
+  for (const item of itemsResult.data ?? []) {
+    const product = productById.get(item.product_id);
+    const availableStock = product?.available_stock ?? 0;
+    const threshold = product?.low_stock_threshold ?? 0;
+    const list = ticketItemsByOrderId.get(item.order_id) ?? [];
+    list.push({
+      id: item.id,
+      productId: item.product_id,
+      productName: item.product_name,
+      productSku: item.product_sku,
+      quantity: item.quantity,
+      availableStock,
+      isLowStock: product ? availableStock <= threshold : false,
+    });
+    ticketItemsByOrderId.set(item.order_id, list);
+  }
+
+  const kitchenTickets: KitchenTicketRecord[] = isRestaurantBusiness
+    ? (kitchenTicketsResult.data ?? [])
+        .map((row): KitchenTicketRecord | null => {
+          const order = orderById.get(row.order_id);
+          if (!order) return null;
+          return {
+            id: row.id,
+            businessId: row.business_id,
+            orderId: row.order_id,
+            orderNumber: order.order_number,
+            customerName: order.customer_name,
+            orderStatus: order.status,
+            paymentStatus: order.payment_status,
+            totalAmount: Number(order.total_amount),
+            status: row.status,
+            priority: row.priority,
+            station: row.station,
+            tableOrChannel: row.table_or_channel,
+            targetPrepMinutes: row.target_prep_minutes,
+            assignedCook: row.assigned_cook,
+            kitchenNotes: row.kitchen_notes,
+            queuedAt: row.queued_at,
+            prepStartedAt: row.prep_started_at,
+            readyAt: row.ready_at,
+            servedAt: row.served_at,
+            items: ticketItemsByOrderId.get(row.order_id) ?? [],
+          };
+        })
+        .filter((ticket): ticket is KitchenTicketRecord => ticket !== null)
+    : [];
+
+  const staffNames = Array.from(
+    new Set(
+      (teamResult.data ?? [])
+        .map((member) => member.full_name?.trim() || member.email?.trim() || "")
+        .filter(Boolean),
+    ),
+  );
+
   return (
     <OrderManagement
       canManage={
@@ -156,11 +245,20 @@ export default async function OrdersPage() {
       }
       customers={customersResult.data ?? []}
       enabledServiceTypes={enabledServiceTypes}
-      orderOperationsByOrderId={orderOperationsByOrderId}
+      initialTab={
+        isRestaurantBusiness && tab === "kitchen" ? "kitchen" : "orders"
+      }
+      isRestaurantBusiness={isRestaurantBusiness}
       items={itemsResult.data ?? []}
+      kitchenLoadError={
+        kitchenTicketsResult.error?.message ?? teamResult.error?.message ?? null
+      }
+      kitchenTickets={kitchenTickets}
       loadError={loadError}
+      orderOperationsByOrderId={orderOperationsByOrderId}
       orders={ordersResult.data ?? []}
       products={productsResult.data ?? []}
+      staffNames={staffNames}
     />
   );
 }

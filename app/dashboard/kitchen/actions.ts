@@ -16,7 +16,7 @@ export type KitchenActionResult =
 const uuidSchema = z.string().uuid("Choose a valid kitchen ticket.");
 
 async function getKitchenMemberContext() {
-  const context = await getActiveBusinessContext("kitchen");
+  const context = await getActiveBusinessContext("orders");
   if (context.status === "unauthenticated") {
     return {
       ok: false as const,
