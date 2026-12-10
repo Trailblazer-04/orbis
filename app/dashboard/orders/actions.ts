@@ -288,6 +288,27 @@ export async function changeOrderStatus(
       .in("status", ["unfulfilled", "packed"]);
   }
 
+  if (
+    statusResult.data === "cancelled" &&
+    manager.enabledModuleKeys.includes("payments")
+  ) {
+    const { data: pendingTxns } = await manager.supabase
+      .from("payment_transactions")
+      .select("id")
+      .eq("business_id", manager.businessId)
+      .eq("order_id", idResult.data)
+      .eq("status", "pending");
+
+    for (const txn of pendingTxns ?? []) {
+      await manager.supabase.rpc("record_payment_transaction_status", {
+        p_business_id: manager.businessId,
+        p_transaction_id: txn.id,
+        p_next_status: "failed",
+        p_failure_reason: "Order cancelled.",
+      });
+    }
+  }
+
   revalidateOrderData();
   return { success: true, order: data };
 }

@@ -93,7 +93,8 @@ export async function askBusinessAssistant(
   const hasAgencyModules =
     enabledModuleSet.has("campaigns") || enabledModuleSet.has("campaign-tasks");
   const hasManufacturingModules =
-    enabledModuleSet.has("bom") || enabledModuleSet.has("production");
+    (enabledModuleSet.has("bom") || enabledModuleSet.has("production")) &&
+    !enabledModuleSet.has("orders");
   const hasRestaurantModules =
     enabledModuleSet.has("kitchen") ||
     enabledModuleSet.has("tables") ||

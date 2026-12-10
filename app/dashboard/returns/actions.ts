@@ -186,8 +186,15 @@ export async function transitionOrderReturnAction(
               paymentId: txn.provider_reference,
               amount: refundAmt,
             });
-          } catch {
-            // Keep return refunded locally if Razorpay refund call fails
+          } catch (err) {
+            revalidateReturnsPaths();
+            return {
+              success: false,
+              message:
+                err instanceof Error
+                  ? `Return marked refunded, but Razorpay gateway refund failed: ${err.message}. Retry the refund in Payments.`
+                  : "Return marked refunded, but Razorpay gateway refund failed. Retry in Payments.",
+            };
           }
         }
         await manager.supabase.rpc("record_payment_transaction_status", {
